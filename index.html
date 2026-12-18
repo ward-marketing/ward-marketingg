@@ -738,6 +738,10 @@
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="navigate('listings')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 text-gray-200 hover:bg-white/5">معاينة العروض</button>
+            <button type="button" onclick="openChangePinModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#e5c158]/35 bg-[#e5c158]/10 text-[#f1d377] hover:bg-[#e5c158]/20 flex items-center gap-1.5">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+              تغيير الرقم السري
+            </button>
             <button type="button" onclick="lockAdmin()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20 flex items-center gap-1.5">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
               قفل اللوحة
@@ -749,6 +753,7 @@
         <div class="flex flex-wrap gap-2 border-b border-white/10 pb-3">
           <button type="button" data-atab="ads" onclick="setAdminTab('ads')" class="admin-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#e5c158] text-[#0b0d12]">الإعلانات والعروض</button>
           <button type="button" data-atab="profile" onclick="setAdminTab('profile')" class="admin-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/15 text-gray-300 hover:bg-white/5">إعدادات المنصة والروابط</button>
+          <button type="button" onclick="openChangePinModal()" class="admin-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-[#e5c158]/30 text-[#f1d377] hover:bg-[#e5c158]/10">تغيير الرقم السري</button>
           <button type="button" data-atab="hosting" onclick="setAdminTab('hosting')" class="admin-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-emerald-500/30 text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20">دليل النشر المجاني (0 ليرة)</button>
         </div>
 
@@ -929,16 +934,45 @@
                   </div>
                 </div>
               </div>
-              <div>
-                <label class="block text-xs text-gray-400 mb-1">رمز دخول الإدارة الجديد (اتركه فارغاً للإبقاء)</label>
-                <input id="prof-new-pin" type="password" inputmode="numeric" placeholder="أدخل رمزاً جديداً" class="input-dark" />
-              </div>
             </div>
             <button type="submit" class="btn-gold px-5 py-2.5 rounded-xl text-sm flex items-center gap-1.5">
               <i data-lucide="save" class="w-4 h-4"></i>
               حفظ الإعدادات
             </button>
           </form>
+
+          <!-- Admin Tab: Security -->
+          <div id="atab-security" class="hidden">
+            <form onsubmit="changeAdminPin(event)" class="surface-card rounded-2xl p-5 space-y-4 max-w-2xl">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#e5c158]/15 text-[#e5c158] flex items-center justify-center shrink-0">
+                  <i data-lucide="key-round" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-base font-bold text-white">تغيير رمز دخول لوحة الإدارة</h3>
+                  <p class="text-xs text-gray-400 mt-1">أدخل رمزك الحالي ثم اختر رمزاً جديداً من 4 أرقام على الأقل.</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="legacy-admin-current-pin" class="block text-xs text-gray-400 mb-1">الرمز الحالي</label>
+                  <input id="legacy-admin-current-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الرمز الحالي" class="input-dark text-center tracking-widest" required />
+                </div>
+                <div>
+                  <label for="legacy-admin-new-pin" class="block text-xs text-gray-400 mb-1">الرمز الجديد</label>
+                  <input id="legacy-admin-new-pin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" placeholder="4 أرقام أو أكثر" class="input-dark text-center tracking-widest" required />
+                </div>
+                <div>
+                  <label for="legacy-admin-confirm-pin" class="block text-xs text-gray-400 mb-1">تأكيد الرمز الجديد</label>
+                  <input id="legacy-admin-confirm-pin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" placeholder="أعد إدخال الرمز" class="input-dark text-center tracking-widest" required />
+                </div>
+              </div>
+              <button type="submit" class="btn-gold px-5 py-2.5 rounded-xl text-sm flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                تغيير رمز الدخول
+              </button>
+            </form>
+          </div>
 
           <!-- Free Backup / Restore -->
           <div class="surface-card rounded-2xl p-5 space-y-4">
@@ -1221,6 +1255,40 @@
           فتح تطبيق الهاتف (بعد النشر على متصفح خارجي)
         </a>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CHANGE ADMIN PIN ==================== -->
+  <div id="modal-change-pin" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="surface-card rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4 relative">
+      <button type="button" onclick="closeModal('modal-change-pin')" class="absolute left-4 top-4 p-1.5 rounded-lg text-gray-400 hover:bg-white/10 hover:text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#e5c158]/15 text-[#e5c158] flex items-center justify-center">
+          <i data-lucide="key-round" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-lg font-extrabold text-white">تغيير الرقم السري للوحة الإدارة</h3>
+        <p class="text-xs text-gray-400">تأكد من إدخال الرمز الحالي بشكل صحيح.</p>
+      </div>
+      <form onsubmit="changeAdminPin(event)" class="space-y-3">
+        <div>
+          <label for="admin-current-pin" class="block text-xs text-gray-400 mb-1">الرقم السري الحالي</label>
+          <input id="admin-current-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الرمز الحالي" class="input-dark text-center tracking-widest" required />
+        </div>
+        <div>
+          <label for="admin-new-pin" class="block text-xs text-gray-400 mb-1">الرقم السري الجديد</label>
+          <input id="admin-new-pin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" placeholder="4 أرقام أو أكثر" class="input-dark text-center tracking-widest" required />
+        </div>
+        <div>
+          <label for="admin-confirm-pin" class="block text-xs text-gray-400 mb-1">تأكيد الرقم السري الجديد</label>
+          <input id="admin-confirm-pin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" placeholder="أعد إدخال الرقم" class="input-dark text-center tracking-widest" required />
+        </div>
+        <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          تغيير الرقم السري
+        </button>
+      </form>
     </div>
   </div>
 
@@ -1664,6 +1732,44 @@
       }
     }
 
+    function openChangePinModal() {
+      if (!isAdminUnlocked) return;
+      document.getElementById('admin-current-pin').value = '';
+      document.getElementById('admin-new-pin').value = '';
+      document.getElementById('admin-confirm-pin').value = '';
+      document.getElementById('modal-change-pin').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function changeAdminPin(e) {
+      e.preventDefault();
+      const currentPin = document.getElementById('admin-current-pin').value.trim();
+      const newPin = document.getElementById('admin-new-pin').value.trim();
+      const confirmPin = document.getElementById('admin-confirm-pin').value.trim();
+
+      if (currentPin !== state.pin) {
+        showToast('الرقم السري الحالي غير صحيح', 'error');
+        return;
+      }
+      if (!/^\d{4,}$/.test(newPin)) {
+        showToast('الرقم السري الجديد يجب أن يكون من 4 أرقام على الأقل', 'error');
+        return;
+      }
+      if (newPin !== confirmPin) {
+        showToast('الرقمان السريان الجديدان غير متطابقين', 'error');
+        return;
+      }
+
+      state.pin = newPin;
+      persistState();
+      closeModal('modal-change-pin');
+      document.getElementById('admin-current-pin').value = '';
+      document.getElementById('admin-new-pin').value = '';
+      document.getElementById('admin-confirm-pin').value = '';
+      lockAdmin();
+      showToast('تم تغيير الرقم السري بنجاح');
+    }
+
     function lockAdmin() {
       isAdminUnlocked = false;
       document.getElementById('admin-dashboard').classList.add('hidden');
@@ -1816,10 +1922,13 @@
           reddit: document.getElementById('prof-soc-reddit').value.trim()
         }
       };
-      const newPin = document.getElementById('prof-new-pin').value.trim();
-      if (newPin.length >= 4) {
-        state.pin = newPin;
-        document.getElementById('prof-new-pin').value = '';
+      const pinInput = document.getElementById('prof-new-pin');
+      if (pinInput) {
+        const newPin = pinInput.value.trim();
+        if (newPin.length >= 4) {
+          state.pin = newPin;
+          pinInput.value = '';
+        }
       }
       persistState();
       renderAll();
