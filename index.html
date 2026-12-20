@@ -9,6 +9,7 @@
   <meta name="theme-color" content="#0b0d12" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 
@@ -732,7 +733,7 @@
           <div>
             <div class="text-xs font-semibold emerald-text flex items-center gap-1.5">
               <i data-lucide="shield-check" class="w-4 h-4"></i>
-              وضع الإدارة مفعّل (مجاني 100% — الحفظ على متصفحك)
+              وضع الإدارة مفعّل (الحفظ السحابي يتطلب تسجيل الدخول)
             </div>
             <h2 class="text-2xl font-extrabold text-white mt-0.5">إدارة المحتوى والإعلانات</h2>
           </div>
@@ -759,6 +760,22 @@
 
         <!-- Admin Tab: Ads CRUD -->
         <div id="atab-ads" class="space-y-5">
+          <div class="surface-card rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white">الحفظ السحابي</h3>
+                <p id="cloud-status" class="text-xs text-gray-400 mt-1">جارٍ الاتصال بـ Supabase...</p>
+              </div>
+              <button type="button" id="cloud-signout" onclick="signOutCloud()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold border border-white/15 text-gray-200 hover:bg-white/5">تسجيل الخروج السحابي</button>
+            </div>
+            <button type="button" onclick="publishCurrentState()" class="px-3 py-2 rounded-xl text-xs font-bold border border-[#e5c158]/35 bg-[#e5c158]/10 text-[#f1d377] hover:bg-[#e5c158]/20">نشر بيانات الموقع الحالية أونلاين</button>
+            <form id="cloud-login-form" onsubmit="signInCloud(event)" class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2">
+              <input id="cloud-email" type="email" autocomplete="username" placeholder="البريد الإلكتروني لحساب Supabase" class="input-dark ltr text-right" required />
+              <input id="cloud-password" type="password" autocomplete="current-password" placeholder="كلمة مرور Supabase" class="input-dark" required />
+              <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20">دخول للحفظ أونلاين</button>
+            </form>
+            <p class="text-[11px] text-gray-500">تسجيل الدخول هذا منفصل عن رمز لوحة الإدارة؛ لا يغيّر نظام الرقم السري الحالي.</p>
+          </div>
           <form id="ad-form" onsubmit="saveListing(event)" class="surface-card rounded-2xl p-5 space-y-4">
             <div class="flex items-center justify-between">
               <h3 id="ad-form-title" class="text-base font-bold text-white">إضافة عرض / إعلان جديد</h3>
@@ -786,6 +803,10 @@
                 <input id="ad-location" type="text" placeholder="مثال: دمشق - المزة" class="input-dark" />
               </div>
               <div>
+                <label class="block text-xs text-gray-400 mb-1">رابط الإعلان (اختياري)</label>
+                <input id="ad-link" type="url" placeholder="https://..." class="input-dark ltr text-right" />
+              </div>
+              <div>
                 <label class="block text-xs text-gray-400 mb-1">السعر / التفاصيل المالية</label>
                 <input id="ad-price" type="text" placeholder="مثال: عند التواصل أو 150$" class="input-dark" />
               </div>
@@ -806,10 +827,10 @@
             </div>
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="block text-xs text-gray-400">صيغة الإعلان الكاملة (حتى 500 حرف)</label>
-                <span id="ad-desc-counter" class="text-[11px] font-semibold gold-text ltr">0 / 500</span>
+                <label class="block text-xs text-gray-400">صيغة الإعلان الكاملة (حتى 2000 حرف)</label>
+                <span id="ad-desc-counter" class="text-[11px] font-semibold gold-text ltr">0 / 2000</span>
               </div>
-              <textarea id="ad-desc" rows="5" maxlength="500" oninput="updateAdDescCounter()" placeholder="اكتب صيغة الإعلان الكاملة مع السطور والتفاصيل (الموقع، المساحة، الميزات، السعر، الشروط...) — يدعم حتى 500 حرف." class="input-dark leading-relaxed"></textarea>
+              <textarea id="ad-desc" rows="5" maxlength="2000" oninput="updateAdDescCounter()" placeholder="اكتب صيغة الإعلان الكاملة مع السطور والتفاصيل (الموقع، المساحة، الميزات، السعر، الشروط...) — حتى 2000 حرف." class="input-dark leading-relaxed"></textarea>
             </div>
             <div class="space-y-3 pt-1">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -832,6 +853,24 @@
               </div>
               <p class="text-[11px] text-gray-500">يتم ضغط كل صورة تلقائياً لتبقى سريعة وخفيفة. يمكنك حذف أي صورة بالضغط على (✕) فوقها.</p>
               <div id="ad-images-preview" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2"></div>
+            </div>
+            <div class="space-y-3 pt-1 border-t border-white/10">
+              <label class="block text-xs text-gray-400">فيديو الإعلان (MP4 / WebM / MOV — حتى 45MB)</label>
+              <label class="cursor-pointer px-4 py-2 rounded-xl text-xs font-semibold border border-[#e5c158]/35 bg-[#e5c158]/10 hover:bg-[#e5c158]/20 text-[#f1d377] inline-flex items-center gap-1.5 transition">
+                <i data-lucide="video" class="w-4 h-4"></i>
+                اختيار فيديو من الجهاز
+                <input id="ad-video-file" type="file" accept="video/mp4,video/webm,video/quicktime,.mov" onchange="handleAdVideoUpload(event)" class="hidden" />
+              </label>
+              <div class="flex gap-2">
+                <input id="ad-video-url" type="url" placeholder="أو رابط YouTube أو MP4 مباشر (https://...)" class="input-dark ltr text-right !text-xs flex-1" />
+                <button type="button" onclick="setAdVideoUrl()" class="px-4 py-2 rounded-xl text-xs font-bold border border-white/15 bg-white/5 hover:bg-white/10 text-white shrink-0">استخدام الرابط</button>
+              </div>
+              <div id="ad-video-upload-wrap" class="hidden space-y-1">
+                <div class="h-2 rounded-full bg-white/10 overflow-hidden"><div id="ad-video-progress" class="h-full w-0 bg-emerald-500 transition-all"></div></div>
+                <p id="ad-video-upload-status" class="text-[11px] text-gray-400"></p>
+              </div>
+              <div id="ad-video-preview" class="hidden space-y-2"></div>
+              <p class="text-[11px] text-gray-500">يُرفع الفيديو إلى التخزين السحابي عند حفظ الإعلان. لا ترفع ملفات أكبر من 45MB.</p>
             </div>
             </div>
           </form>
@@ -978,7 +1017,7 @@
           <div class="surface-card rounded-2xl p-5 space-y-4">
             <h3 class="text-base font-bold text-white">نسخة احتياطية مجانية ونقل البيانات</h3>
             <p class="text-xs sm:text-sm text-gray-400">
-              بما أن التطبيق مجاني بالكامل وبدون سيرفر مدفوع، يمكنك حفظ كل خدماتك وعروضك وبيانات بطاقتك كملف JSON واستيراده في أي جهاز أو تحديثه بسهولة.
+              تُحفظ الإعلانات والعقارات وبيانات المنصة أونلاين في Supabase وتظهر للزوار مباشرة. أبقينا التصدير والاستيراد الاحتياطي بصيغة JSON متاحين.
             </p>
             <div class="flex flex-wrap gap-2.5">
               <button type="button" onclick="exportJSON()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 flex items-center gap-1.5">
@@ -995,9 +1034,7 @@
                 تصدير نسخة HTML محدثة للنشر
               </button>
             </div>
-            <p class="text-[11px] text-gray-500">
-              ميزة «تصدير نسخة HTML محدثة للنشر» بتعطيك ملف <span class="ltr text-gray-300">index.html</span> جديد فيه كل تعديلاتك مدمجة جواته، بترفعه على استضافة مجانية ليظهر التحديث لكل الزبائن بدون أي قاعدة بيانات أو اشتراك!
-            </p>
+            <p class="text-[11px] text-gray-500">تصدير HTML يبقى متاحاً كنسخة ثابتة؛ التحديثات السحابية تظهر مباشرة ولا تحتاج إعادة رفع الملف.</p>
           </div>
         </div>
 
@@ -1021,8 +1058,10 @@
                 <span class="font-bold text-white">كيف تحدث الإعلانات لكل الزبائن مجاناً؟</span>
                 عندك طريقتين مجانيتين 100%:
                 <ul class="mt-2 mr-5 space-y-1.5 text-xs sm:text-sm text-gray-400 list-disc">
-                  <li><span class="text-white font-semibold">الطريقة الأسهل (بدون حسابات إضافية):</span> عدّل إعلاناتك هنا باللوحة، واضغط «تصدير نسخة HTML محدثة للنشر»، واسحب الملف الجديد على Netlify Drop — بيتحدث فوراً لكل الناس!</li>
-                  <li><span class="text-white font-semibold">الطريقة التلقائية اللحظية:</span> ربط الملف نفسه بخدمة مجانية مثل <span class="ltr text-emerald-300">Firebase Spark</span> أو <span class="ltr text-emerald-300">Supabase Free</span> بحيث أي إعلان تضيفه يظهر تلقائياً للكل بدون إعادة رفع.</li>
+                  <li><span class="text-white font-semibold">أضف إعدادات Supabase مرة واحدة:</span> أنشئ مشروعاً مجانياً، ثم انسخ Project URL و anon/public key من Project Settings → API والصقهما في SUPABASE_CONFIG أعلى كود الصفحة.</li>
+                  <li><span class="text-white font-semibold">جهّز القاعدة والتخزين:</span> أنشئ جدولاً اسمه <span class="ltr text-emerald-300">site_state</span> بعمود <span class="ltr text-emerald-300">id</span> (integer, primary key) وعمود <span class="ltr text-emerald-300">data</span> (jsonb). أنشئ bucket عاماً باسم <span class="ltr text-emerald-300">ward-media</span> وحد الحجم 50MB. سياسات SQL موجودة أعلى كود الصفحة؛ استبدل <span class="ltr">ADMIN_EMAIL_REPLACE_ME</span> ببريد المشرف قبل تشغيلها في SQL Editor.</li>
+                  <li><span class="font-bold text-white">أنشئ مستخدم الإدارة السحابي:</span> من Authentication → Users أضف مستخدم المشرف بالبريد نفسه، وعطّل التسجيل العام. أدخل بياناته في لوحة الإدارة بعد رمز الإدارة. فعّل Realtime لجدول <span class="ltr">site_state</span> من Database → Publications. هذا الحساب لا يغيّر الرقم السري الحالي.</li>
+                  <li><span class="font-bold text-white">انسخ سياسات SQL من ملاحظات الإعداد أعلى الملف</span> إلى SQL Editor في Supabase، ثم ارفع ملف <span class="ltr">index.html</span> إلى GitHub Pages. بعد ذلك تُحدّث الإعلانات للزوار فوراً.</li>
                 </ul>
               </li>
             </ol>
@@ -1201,7 +1240,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: AD DETAILS (FULL 500-CHAR COPY + GALLERY) ==================== -->
+  <!-- ==================== MODAL: AD DETAILS (FULL COPY + GALLERY + VIDEO) ==================== -->
   <div id="modal-ad-details" onclick="closeModal('modal-ad-details')" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
     <div onclick="event.stopPropagation()" class="surface-card rounded-3xl w-full max-w-xl p-5 sm:p-6 space-y-4 relative my-auto max-h-[90vh] overflow-y-auto">
       <button type="button" onclick="closeModal('modal-ad-details')" class="absolute left-4 top-4 p-1.5 rounded-lg text-gray-400 hover:bg-white/10 hover:text-white">
@@ -1213,7 +1252,9 @@
       </div>
       <h3 id="det-title" class="text-lg sm:text-xl font-extrabold text-white leading-snug"></h3>
       <div id="det-meta" class="text-xs text-gray-400"></div>
+      <a id="det-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-semibold gold-text hover:underline break-all">فتح رابط الإعلان</a>
       <div id="det-gallery" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+      <div id="det-video" class="hidden"></div>
       <div class="rounded-2xl bg-black/35 border border-white/10 p-4">
         <p id="det-desc" class="text-sm text-gray-200 leading-relaxed whitespace-pre-line"></p>
       </div>
@@ -1307,6 +1348,40 @@
   </div>
 
   <script>
+    // Supabase public client settings. Paste the Project URL and anon/public key here.
+    const SUPABASE_CONFIG = {
+      url: 'https://cpfwqqshivdmdsgvrjrv.supabase.co',
+      anonKey: 'sb_publishable_7wJceCgtQA1h0gYOoJv41A_UB67gQoU',
+      bucket: 'ward-media'
+    };
+
+    /*
+      Supabase setup (replace ADMIN_EMAIL_REPLACE_ME with the admin user's email,
+      run in SQL Editor after creating the public ward-media bucket with a 50 MB limit):
+      create table if not exists public.site_state (
+        id integer primary key check (id = 1),
+        data jsonb not null default '{}'::jsonb,
+        updated_at timestamptz not null default now()
+      );
+      alter table public.site_state enable row level security;
+      create policy "Public can read site state" on public.site_state
+        for select using (true);
+      create policy "Signed-in users can insert site state" on public.site_state
+        for insert to authenticated with check ((auth.jwt() ->> 'email') = 'ADMIN_EMAIL_REPLACE_ME');
+      create policy "Signed-in users can update site state" on public.site_state
+        for update to authenticated using ((auth.jwt() ->> 'email') = 'ADMIN_EMAIL_REPLACE_ME')
+        with check ((auth.jwt() ->> 'email') = 'ADMIN_EMAIL_REPLACE_ME');
+      create policy "Public can read ward media" on storage.objects
+        for select using (bucket_id = 'ward-media');
+      create policy "Signed-in users can upload ward media" on storage.objects
+        for insert to authenticated with check (bucket_id = 'ward-media' and (auth.jwt() ->> 'email') = 'ADMIN_EMAIL_REPLACE_ME');
+      create policy "Signed-in users can update ward media" on storage.objects
+        for update to authenticated using (bucket_id = 'ward-media' and (auth.jwt() ->> 'email') = 'ADMIN_EMAIL_REPLACE_ME')
+        with check (bucket_id = 'ward-media' and (auth.jwt() ->> 'email') = 'ADMIN_EMAIL_REPLACE_ME');
+      create policy "Signed-in users can delete ward media" on storage.objects
+        for delete to authenticated using (bucket_id = 'ward-media' and (auth.jwt() ->> 'email') = 'ADMIN_EMAIL_REPLACE_ME');
+    */
+
     const STORAGE_KEY = 'ward_marketing_app_v1';
 
     /* __EMBEDDED_DATA_START__ */
@@ -1379,11 +1454,17 @@
     /* __EMBEDDED_DATA_END__ */
 
     let state = loadState();
+    let cloudClient = null;
+    let cloudUser = null;
+    let cloudChannel = null;
     let currentCategory = 'all';
     let isAdminUnlocked = false;
     let pendingConfirmAction = null;
     const MAX_AD_IMAGES = 20;
+    const MAX_AD_VIDEO_BYTES = 45 * 1024 * 1024;
     let pendingAdImages = [];
+    let pendingAdVideo = null;
+    let pendingVideoFile = null;
     let lbImages = [];
     let lbIndex = 0;
     let lbTitle = '';
@@ -1408,6 +1489,169 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+    }
+
+    function isSupabaseConfigured() {
+      return Boolean(SUPABASE_CONFIG.url.trim() && SUPABASE_CONFIG.anonKey.trim());
+    }
+
+    function setCloudStatus(message, isError = false) {
+      const el = document.getElementById('cloud-status');
+      if (!el) return;
+      el.textContent = message;
+      el.className = `text-xs mt-1 ${isError ? 'text-red-300' : 'text-gray-400'}`;
+    }
+
+    function renderCloudAuth() {
+      const form = document.getElementById('cloud-login-form');
+      const signOut = document.getElementById('cloud-signout');
+      if (form) form.classList.toggle('hidden', Boolean(cloudUser));
+      if (signOut) signOut.classList.toggle('hidden', !cloudUser);
+      if (cloudUser) {
+        setCloudStatus(`متصل بالحساب السحابي: ${cloudUser.email || 'مستخدم موثّق'}`);
+      } else if (cloudClient) {
+        setCloudStatus('متصل للقراءة العامة؛ سجّل دخول الحساب السحابي للنشر أو التعديل.');
+      }
+    }
+
+    function applyCloudState(remote) {
+      if (!remote || !Array.isArray(remote.listings) || !remote.profile) return;
+      const localPin = state.pin;
+      state = {
+        ...DEFAULT_STATE,
+        ...remote,
+        pin: localPin,
+        profile: {
+          ...DEFAULT_STATE.profile,
+          ...remote.profile,
+          socials: { ...DEFAULT_STATE.profile.socials, ...(remote.profile.socials || {}) }
+        },
+        listings: remote.listings,
+        articles: Array.isArray(remote.articles) ? remote.articles : []
+      };
+      persistState();
+      renderAll();
+    }
+
+    async function initCloud() {
+      if (!isSupabaseConfigured()) {
+        setCloudStatus('Supabase غير مُعدّ بعد. أضف Project URL و anon/public key أعلى الملف.');
+        return;
+      }
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        setCloudStatus('تعذّر تحميل مكتبة Supabase؛ تحقق من اتصال الإنترنت وحجب CDN.', true);
+        return;
+      }
+
+      cloudClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+      cloudClient.auth.onAuthStateChange((_event, session) => {
+        cloudUser = session?.user || null;
+        renderCloudAuth();
+      });
+
+      const { data: sessionData, error: sessionError } = await cloudClient.auth.getSession();
+      if (sessionError) throw sessionError;
+      cloudUser = sessionData.session?.user || null;
+
+      const { data, error } = await cloudClient.from('site_state').select('data').eq('id', 1).maybeSingle();
+      if (error) throw error;
+      if (data?.data) applyCloudState(data.data);
+      else setCloudStatus('اتصلت الخدمة السحابية؛ لم تُنشر بيانات بعد. سجّل الدخول واحفظ التغييرات لنشرها.');
+
+      cloudChannel = cloudClient
+        .channel('ward-site-state')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'site_state', filter: 'id=eq.1' }, payload => {
+          if (payload.new?.data) applyCloudState(payload.new.data);
+        })
+        .subscribe(status => {
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            setCloudStatus('تعذّر تفعيل التحديث الفوري؛ تحقق من تفعيل Realtime لجدول site_state.', true);
+          }
+        });
+      renderCloudAuth();
+    }
+
+    async function signInCloud(event) {
+      event.preventDefault();
+      if (!cloudClient) {
+        showToast('أضف إعدادات Supabase أولاً أعلى الملف', 'error');
+        return;
+      }
+      const email = document.getElementById('cloud-email').value.trim();
+      const password = document.getElementById('cloud-password').value;
+      const { data, error } = await cloudClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        setCloudStatus(`فشل تسجيل الدخول السحابي: ${error.message}`, true);
+        showToast('تعذّر تسجيل الدخول السحابي؛ تحقق من البريد وكلمة المرور', 'error');
+        return;
+      }
+      cloudUser = data.user;
+      document.getElementById('cloud-password').value = '';
+      renderCloudAuth();
+      showToast('تم تسجيل الدخول السحابي بنجاح');
+    }
+
+    async function signOutCloud() {
+      if (!cloudClient) return;
+      const { error } = await cloudClient.auth.signOut();
+      if (error) {
+        setCloudStatus(`تعذّر تسجيل الخروج: ${error.message}`, true);
+        showToast('تعذّر تسجيل الخروج السحابي', 'error');
+        return;
+      }
+      cloudUser = null;
+      renderCloudAuth();
+    }
+
+    function ensureCloudWrite() {
+      if (!cloudClient) {
+        showToast('الحفظ أونلاين غير مُعدّ: أضف إعدادات Supabase أعلى الملف', 'error');
+        setCloudStatus('إعدادات Supabase ناقصة أو لم يكتمل الاتصال.', true);
+        return false;
+      }
+      if (!cloudUser) {
+        showToast('سجّل دخول حساب Supabase من لوحة الإدارة أولاً', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    async function publishCloudState() {
+      const listings = [];
+      for (const listing of state.listings) {
+        const images = getItemImages(listing);
+        const storedImages = [];
+        for (let i = 0; i < Math.min(images.length, MAX_AD_IMAGES); i++) {
+          const image = images[i];
+          storedImages.push(/^data:image\//i.test(image)
+            ? await uploadImageToStorage(image, listing.id, i)
+            : image);
+        }
+        listings.push({ ...listing, images: storedImages, image: storedImages[0] || '' });
+      }
+      const { pin: _localOnlyPin, ...publicState } = state;
+      publicState.listings = listings;
+      const { error } = await cloudClient
+        .from('site_state')
+        .upsert({ id: 1, data: publicState, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+      if (error) throw error;
+      state = { ...state, listings };
+    }
+
+    async function publishCurrentState() {
+      if (!ensureCloudWrite()) return;
+      try {
+        await publishCloudState();
+        persistState();
+        renderAll();
+        showToast('تم النشر أونلاين بنجاح');
+      } catch (error) {
+        showToast(`تعذّر نشر البيانات الحالية أونلاين: ${cloudErrorMessage(error)}`, 'error');
+      }
+    }
+
+    function cloudErrorMessage(error) {
+      return error?.message || 'خطأ غير معروف';
     }
 
     function cleanPhoneDigits(phone) {
@@ -1687,26 +1931,32 @@
               </button>` : ''}
               <div class="flex items-center justify-between gap-2">
                 <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 border border-white/10 gold-text ltr">${escapeHtml(item.code)}</span>
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${statusBadge(item.status)}">${escapeHtml(item.status)}</span>
+                <div class="flex items-center gap-1.5">
+                  ${getVideoUrl(item.video) ? `<span class="px-2 py-1 rounded-full text-[10px] font-bold border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">فيديو</span>` : ''}
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${statusBadge(item.status)}">${escapeHtml(item.status)}</span>
+                </div>
               </div>
               <div>
                 <div class="text-[11px] font-semibold text-gray-400 mb-1">${escapeHtml(item.category)}${item.location ? ' · ' + escapeHtml(item.location) : ''}</div>
                 <h3 class="text-base font-bold text-white leading-snug">${escapeHtml(item.title)}</h3>
               </div>
               <p class="text-xs sm:text-sm text-gray-400 leading-relaxed whitespace-pre-line line-clamp-4">${escapeHtml(item.desc || 'تفاصيل إضافية عند التواصل.')}</p>
-              ${(imgs.length > 1 || (item.desc || '').length > 110) ? `
+              ${(imgs.length > 1 || (item.desc || '').length > 110 || getVideoUrl(item.video) || item.link) ? `
               <button type="button" onclick="openAdDetails('${item.id}')" class="text-xs font-bold gold-text hover:underline inline-flex items-center gap-1">
-                عرض التفاصيل والصور كاملة
+                عرض التفاصيل${getVideoUrl(item.video) ? ' والفيديو' : ' والصور كاملة'}
                 <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
               </button>` : ''}
             </div>
             <div class="pt-3 border-t border-white/[0.07] flex items-center justify-between gap-2">
               <div class="text-xs font-bold text-white">${escapeHtml(item.price || 'عند التواصل')}</div>
-              <a href="https://wa.me/${digits}?text=${waText}" target="_blank" rel="noopener noreferrer"
-                 class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 flex items-center gap-1.5 transition shrink-0">
-                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                استفسر واتساب
-              </a>
+              <div class="flex items-center gap-1.5">
+                ${isAdminUnlocked ? `<button type="button" onclick="editListing('${item.id}', true)" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-[#e5c158]/35 bg-[#e5c158]/10 text-[#f1d377] hover:bg-[#e5c158]/20">تعديل</button>` : ''}
+                <a href="https://wa.me/${digits}?text=${waText}" target="_blank" rel="noopener noreferrer"
+                   class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 flex items-center gap-1.5 transition shrink-0">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  استفسر واتساب
+                </a>
+              </div>
             </div>
           </article>
         `;
@@ -1726,6 +1976,7 @@
         document.getElementById('admin-dashboard').classList.remove('hidden');
         document.getElementById('admin-pin-input').value = '';
         renderAdminLists();
+        renderListings();
         showToast('أهلاً بك في لوحة إدارة ورد للتسويق');
       } else {
         showToast('رمز الدخول غير صحيح', 'error');
@@ -1774,6 +2025,7 @@
       isAdminUnlocked = false;
       document.getElementById('admin-dashboard').classList.add('hidden');
       document.getElementById('admin-lock').classList.remove('hidden');
+      renderListings();
       showToast('تم قفل لوحة الإدارة');
     }
 
@@ -1828,37 +2080,71 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    function saveListing(e) {
+    async function saveListing(e) {
       e.preventDefault();
-      const editId = document.getElementById('ad-edit-id').value;
-      const obj = {
-        id: editId || 'l-' + Date.now(),
-        code: document.getElementById('ad-code').value.trim(),
-        title: document.getElementById('ad-title').value.trim(),
-        category: document.getElementById('ad-category').value,
-        location: document.getElementById('ad-location').value.trim(),
-        price: document.getElementById('ad-price').value.trim() || 'عند التواصل',
-        status: document.getElementById('ad-status').value,
-        desc: document.getElementById('ad-desc').value.trim(),
-        images: pendingAdImages.slice(0, MAX_AD_IMAGES),
-        image: pendingAdImages[0] || ''
-      };
-
-      if (editId) {
-        const idx = state.listings.findIndex(x => x.id === editId);
-        if (idx !== -1) state.listings[idx] = obj;
-        showToast('تم تحديث الإعلان بنجاح');
-      } else {
-        state.listings.unshift(obj);
-        showToast('تم إضافة الإعلان الجديد');
+      if (!ensureCloudWrite()) return;
+      const linkValue = document.getElementById('ad-link').value.trim();
+      if (linkValue && !isHttpUrl(linkValue)) {
+        showToast('أدخل رابط إعلان صحيحاً يبدأ بـ https:// أو http://', 'error');
+        return;
       }
-
-      persistState();
-      resetListingForm();
-      renderAll();
+      const editId = document.getElementById('ad-edit-id').value;
+      const oldListing = editId ? state.listings.find(item => item.id === editId) : null;
+      if (editId && !oldListing) {
+        showToast('تعذّر العثور على الإعلان المطلوب تعديله', 'error');
+        return;
+      }
+      const id = editId || 'l-' + Date.now();
+      const previousState = state;
+      try {
+        const images = [];
+        for (let i = 0; i < Math.min(pendingAdImages.length, MAX_AD_IMAGES); i++) {
+          const image = pendingAdImages[i];
+          images.push(/^data:image\//i.test(image) ? await uploadImageToStorage(image, id, i) : image);
+        }
+        let video = pendingVideoFile
+          ? await uploadVideoToStorage(pendingVideoFile, id)
+          : pendingAdVideo;
+        const obj = {
+          id,
+          code: document.getElementById('ad-code').value.trim(),
+          title: document.getElementById('ad-title').value.trim(),
+          category: document.getElementById('ad-category').value,
+          location: document.getElementById('ad-location').value.trim(),
+          link: linkValue,
+          price: document.getElementById('ad-price').value.trim() || 'عند التواصل',
+          status: document.getElementById('ad-status').value,
+          desc: document.getElementById('ad-desc').value,
+          images,
+          image: images[0] || '',
+          video: video || null
+        };
+        const listings = editId
+          ? state.listings.map(item => item.id === editId ? obj : item)
+          : [obj, ...state.listings];
+        state = { ...state, listings };
+        await publishCloudState();
+        persistState();
+        resetListingForm();
+        renderAll();
+        showToast('تم النشر أونلاين بنجاح');
+        if (oldListing?.video && getVideoUrl(oldListing.video) !== getVideoUrl(video)) {
+          try {
+            await deleteStoredVideo(oldListing.video);
+          } catch (cleanupError) {
+            showToast(`تم النشر، لكن تعذّر حذف الفيديو السابق: ${cloudErrorMessage(cleanupError)}`, 'error');
+          }
+        }
+      } catch (error) {
+        state = previousState;
+        renderAll();
+        showToast(`تعذّر نشر الإعلان أونلاين: ${cloudErrorMessage(error)}`, 'error');
+      }
     }
 
-    function editListing(id) {
+    function editListing(id, fromCard = false) {
+      if (!isAdminUnlocked) return;
+      if (fromCard) navigate('admin');
       const item = state.listings.find(x => x.id === id);
       if (!item) return;
       document.getElementById('ad-edit-id').value = item.id;
@@ -1866,10 +2152,18 @@
       document.getElementById('ad-title').value = item.title;
       document.getElementById('ad-category').value = item.category;
       document.getElementById('ad-location').value = item.location || '';
+      document.getElementById('ad-link').value = item.link || '';
       document.getElementById('ad-price').value = item.price || '';
       document.getElementById('ad-status').value = item.status;
       document.getElementById('ad-desc').value = item.desc || '';
       pendingAdImages = getItemImages(item).slice(0, MAX_AD_IMAGES);
+      pendingAdVideo = item.video || null;
+      pendingVideoFile = null;
+      if (pendingPreviewObjectUrl) URL.revokeObjectURL(pendingPreviewObjectUrl);
+      pendingPreviewObjectUrl = '';
+      document.getElementById('ad-video-file').value = '';
+      document.getElementById('ad-video-url').value = getVideoUrl(item.video);
+      updateAdVideoPreview();
       document.getElementById('ad-image-url').value = '';
       updateAdImagesPreview();
       updateAdDescCounter();
@@ -1886,22 +2180,45 @@
       document.getElementById('ad-submit-text').textContent = 'حفظ الإعلان';
       document.getElementById('ad-cancel-edit').classList.add('hidden');
       clearAdImages();
+      removeAdVideo();
       updateAdDescCounter();
     }
 
     function askDeleteListing(id) {
+      if (!ensureCloudWrite()) return;
       openConfirm('هل أنت متأكد من حذف هذا الإعلان؟', () => {
-        state.listings = state.listings.filter(x => x.id !== id);
+        deleteListingOnline(id);
+      });
+    }
+
+    async function deleteListingOnline(id) {
+      const previousState = state;
+      const removed = state.listings.find(item => item.id === id);
+      state = { ...state, listings: state.listings.filter(item => item.id !== id) };
+      try {
+        await publishCloudState();
         persistState();
         renderAll();
-        showToast('تم حذف الإعلان');
-      });
+        showToast('تم حذف الإعلان أونلاين');
+        if (removed?.video) {
+          try {
+            await deleteStoredVideo(removed.video);
+          } catch (cleanupError) {
+            showToast(`حُذف الإعلان، لكن تعذّر حذف الفيديو من التخزين: ${cloudErrorMessage(cleanupError)}`, 'error');
+          }
+        }
+      } catch (error) {
+        state = previousState;
+        renderAll();
+        showToast(`تعذّر حذف الإعلان أونلاين: ${cloudErrorMessage(error)}`, 'error');
+      }
     }
 
 
 
     function saveProfile(e) {
       e.preventDefault();
+      if (!ensureCloudWrite()) return;
       state.profile = {
         brandAr: document.getElementById('prof-brand-ar').value.trim(),
         brandEn: document.getElementById('prof-brand-en').value.trim(),
@@ -1931,16 +2248,29 @@
         }
       }
       persistState();
-      renderAll();
-      showToast('تم تحديث بيانات البطاقة التعريفية');
+      publishCloudState().then(() => {
+        renderAll();
+        showToast('تم النشر أونلاين بنجاح');
+      }).catch(error => {
+        renderAll();
+        showToast(`تعذّر حفظ بيانات المنصة أونلاين: ${cloudErrorMessage(error)}`, 'error');
+      });
     }
 
     function confirmResetDefaults() {
+      if (!ensureCloudWrite()) return;
       openConfirm('هل تريد استعادة البيانات الافتراضية؟ سيتم استبدال تعديلاتك الحالية.', () => {
+        const previousState = state;
         state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-        persistState();
-        renderAll();
-        showToast('تمت الاستعادة بنجاح');
+        publishCloudState().then(() => {
+          persistState();
+          renderAll();
+          showToast('تم النشر أونلاين بنجاح');
+        }).catch(error => {
+          state = previousState;
+          renderAll();
+          showToast(`تعذّرت استعادة البيانات أونلاين: ${cloudErrorMessage(error)}`, 'error');
+        });
       });
     }
 
@@ -1955,16 +2285,43 @@
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (ev) {
+      reader.onload = async function (ev) {
+        let previousState = null;
         try {
           const parsed = JSON.parse(ev.target.result);
           if (!parsed.profile || !Array.isArray(parsed.listings)) throw new Error('invalid');
+          if (!ensureCloudWrite()) return;
+          previousState = state;
           state = parsed;
+          for (const listing of state.listings) {
+            const images = getItemImages(listing);
+            listing.images = [];
+            for (let i = 0; i < Math.min(images.length, MAX_AD_IMAGES); i++) {
+              const image = images[i];
+              listing.images.push(/^data:image\//i.test(image)
+                ? await uploadImageToStorage(image, listing.id, i)
+                : image);
+            }
+            listing.image = listing.images[0] || '';
+          }
+          try {
+            await publishCloudState();
+          } catch (error) {
+            state = previousState;
+            previousState = null;
+            throw error;
+          }
           persistState();
           renderAll();
-          showToast('تم استيراد البيانات بنجاح');
+          showToast('تم النشر أونلاين بنجاح');
         } catch (err) {
-          showToast('ملف JSON غير صالح', 'error');
+          if (previousState) {
+            state = previousState;
+            renderAll();
+          }
+          showToast(err.message === 'invalid'
+            ? 'ملف JSON غير صالح'
+            : `تعذّر استيراد النسخة أونلاين: ${cloudErrorMessage(err)}`, 'error');
         }
       };
       reader.readAsText(file);
@@ -2089,13 +2446,206 @@
       return [];
     }
 
+    function getVideoUrl(video) {
+      return typeof video === 'string' ? video : (video && typeof video.url === 'string' ? video.url : '');
+    }
+
+    function isHttpUrl(value) {
+      try {
+        return ['https:', 'http:'].includes(new URL(value).protocol);
+      } catch {
+        return false;
+      }
+    }
+
+    function getYouTubeEmbedUrl(value) {
+      try {
+        const url = new URL(value);
+        if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+        let id = '';
+        if (url.hostname === 'youtu.be' || url.hostname === 'www.youtu.be') id = url.pathname.slice(1);
+        if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)) {
+          id = url.searchParams.get('v') || '';
+          const parts = url.pathname.split('/').filter(Boolean);
+          if (!id && ['embed', 'shorts', 'live'].includes(parts[0])) id = parts[1] || '';
+        }
+        return /^[\w-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0` : '';
+      } catch {
+        return '';
+      }
+    }
+
+    function videoPlayerMarkup(value, extraClass = '') {
+      let url;
+      try {
+        url = new URL(value);
+        if (!['https:', 'http:', 'blob:'].includes(url.protocol)) return '';
+      } catch {
+        return '';
+      }
+      const safeUrl = escapeHtml(url.href);
+      const embedUrl = getYouTubeEmbedUrl(url.href);
+      if (embedUrl) {
+        return `<div class="aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black"><iframe src="${escapeHtml(embedUrl)}" title="فيديو الإعلان" class="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>`;
+      }
+      return `<video class="w-full max-h-[60vh] rounded-xl border border-white/10 bg-black ${extraClass}" controls playsinline webkit-playsinline preload="metadata"><source src="${safeUrl}" /></video>`;
+    }
+
+    function updateAdVideoPreview() {
+      const wrap = document.getElementById('ad-video-preview');
+      if (!wrap) return;
+      const videoUrl = pendingVideoFile
+        ? (pendingPreviewObjectUrl || (pendingPreviewObjectUrl = URL.createObjectURL(pendingVideoFile)))
+        : getVideoUrl(pendingAdVideo);
+      if (!videoUrl) {
+        wrap.innerHTML = '';
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.innerHTML = `${videoPlayerMarkup(videoUrl)}<button type="button" onclick="removeAdVideo()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20">حذف الفيديو / إلغاء الاختيار</button>`;
+      wrap.classList.remove('hidden');
+    }
+
+    let pendingPreviewObjectUrl = '';
+
+    function handleAdVideoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const allowedTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
+      if (!allowedTypes.includes(file.type) && !/\.(mp4|webm|mov)$/i.test(file.name)) {
+        showToast('نوع الفيديو غير مدعوم؛ اختر MP4 أو WebM أو MOV', 'error');
+        event.target.value = '';
+        return;
+      }
+      if (file.size > MAX_AD_VIDEO_BYTES) {
+        showToast('حجم الفيديو يتجاوز الحد المسموح (45MB)', 'error');
+        event.target.value = '';
+        return;
+      }
+      if (pendingPreviewObjectUrl) URL.revokeObjectURL(pendingPreviewObjectUrl);
+      pendingPreviewObjectUrl = '';
+      pendingVideoFile = file;
+      pendingAdVideo = null;
+      document.getElementById('ad-video-url').value = '';
+      updateAdVideoPreview();
+    }
+
+    function setAdVideoUrl() {
+      const input = document.getElementById('ad-video-url');
+      const value = input.value.trim();
+      if (!value) return;
+      try {
+        const parsed = new URL(value);
+        if (!['https:', 'http:'].includes(parsed.protocol)) throw new Error('protocol');
+      } catch {
+        showToast('أدخل رابط فيديو صحيحاً يبدأ بـ https:// أو http://', 'error');
+        return;
+      }
+      if (pendingPreviewObjectUrl) URL.revokeObjectURL(pendingPreviewObjectUrl);
+      pendingPreviewObjectUrl = '';
+      pendingVideoFile = null;
+      document.getElementById('ad-video-file').value = '';
+      pendingAdVideo = value;
+      updateAdVideoPreview();
+      showToast('تم إرفاق رابط الفيديو');
+    }
+
+    function removeAdVideo() {
+      if (pendingPreviewObjectUrl) URL.revokeObjectURL(pendingPreviewObjectUrl);
+      pendingPreviewObjectUrl = '';
+      pendingVideoFile = null;
+      pendingAdVideo = null;
+      const file = document.getElementById('ad-video-file');
+      if (file) file.value = '';
+      const url = document.getElementById('ad-video-url');
+      if (url) url.value = '';
+      const progressWrap = document.getElementById('ad-video-upload-wrap');
+      if (progressWrap) progressWrap.classList.add('hidden');
+      updateAdVideoPreview();
+    }
+
+    function makeStoragePath(listingId, folder, extension) {
+      const safeId = String(listingId).replace(/[^a-zA-Z0-9_-]/g, '_');
+      return `${safeId}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${extension}`;
+    }
+
+    async function uploadImageToStorage(dataUrl, listingId, index) {
+      const blob = await (await fetch(dataUrl)).blob();
+      const path = makeStoragePath(listingId, 'images', 'jpg');
+      const { error } = await cloudClient.storage.from(SUPABASE_CONFIG.bucket).upload(path, blob, {
+        contentType: blob.type || 'image/jpeg',
+        upsert: false
+      });
+      if (error) throw error;
+      return cloudClient.storage.from(SUPABASE_CONFIG.bucket).getPublicUrl(path).data.publicUrl;
+    }
+
+    function uploadVideoToStorage(file, listingId) {
+      return new Promise((resolve, reject) => {
+        cloudClient.auth.getSession().then(({ data, error }) => {
+          if (error) {
+            reject(error);
+            return;
+          }
+          const token = data.session?.access_token;
+          if (!token) {
+            reject(new Error('انتهت جلسة الدخول السحابي؛ سجّل الدخول مجدداً.'));
+            return;
+          }
+          const extFromName = file.name.split('.').pop().toLowerCase();
+          const extension = ['mp4', 'webm', 'mov'].includes(extFromName) ? extFromName : 'mp4';
+          const path = makeStoragePath(listingId, 'videos', extension);
+          const endpoint = `${SUPABASE_CONFIG.url.replace(/\/+$/, '')}/storage/v1/object/${encodeURIComponent(SUPABASE_CONFIG.bucket)}/${path.split('/').map(encodeURIComponent).join('/')}`;
+          const xhr = new XMLHttpRequest();
+          const progressWrap = document.getElementById('ad-video-upload-wrap');
+          const progress = document.getElementById('ad-video-progress');
+          const status = document.getElementById('ad-video-upload-status');
+          progressWrap.classList.remove('hidden');
+          status.textContent = 'جارٍ رفع الفيديو: 0%';
+          progress.style.width = '0%';
+          xhr.upload.addEventListener('progress', event => {
+            if (!event.lengthComputable) return;
+            const percent = Math.round((event.loaded / event.total) * 100);
+            progress.style.width = `${percent}%`;
+            status.textContent = `جارٍ رفع الفيديو: ${percent}%`;
+          });
+          xhr.addEventListener('load', () => {
+            let response = {};
+            try { response = JSON.parse(xhr.responseText || '{}'); } catch {}
+            if (xhr.status < 200 || xhr.status >= 300) {
+              reject(new Error(response.message || response.error || `فشل رفع الفيديو (HTTP ${xhr.status}).`));
+              return;
+            }
+            progress.style.width = '100%';
+            status.textContent = 'اكتمل رفع الفيديو';
+            const url = cloudClient.storage.from(SUPABASE_CONFIG.bucket).getPublicUrl(path).data.publicUrl;
+            resolve({ url, path });
+          });
+          xhr.addEventListener('error', () => reject(new Error('انقطع الاتصال أثناء رفع الفيديو.')));
+          xhr.addEventListener('abort', () => reject(new Error('تم إلغاء رفع الفيديو.')));
+          xhr.open('POST', endpoint);
+          xhr.setRequestHeader('apikey', SUPABASE_CONFIG.anonKey);
+          xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+          xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
+          xhr.setRequestHeader('x-upsert', 'false');
+          xhr.send(file);
+        }).catch(reject);
+      });
+    }
+
+    async function deleteStoredVideo(video) {
+      if (!video || typeof video !== 'object' || !video.path) return;
+      const { error } = await cloudClient.storage.from(SUPABASE_CONFIG.bucket).remove([video.path]);
+      if (error) throw error;
+    }
+
     function updateAdDescCounter() {
       const el = document.getElementById('ad-desc');
       const cnt = document.getElementById('ad-desc-counter');
       if (el && cnt) {
         const len = (el.value || '').length;
-        cnt.textContent = `${len} / 500`;
-        cnt.className = len >= 480 ? 'text-[11px] font-semibold text-red-400 ltr' : 'text-[11px] font-semibold gold-text ltr';
+        cnt.textContent = `${len} / 2000`;
+        cnt.className = len >= 1900 ? 'text-[11px] font-semibold text-red-400 ltr' : 'text-[11px] font-semibold gold-text ltr';
       }
     }
 
@@ -2242,6 +2792,9 @@
       stEl.className = `px-2.5 py-1 rounded-full text-[11px] font-bold border ${statusBadge(item.status)}`;
       document.getElementById('det-title').textContent = item.title;
       document.getElementById('det-meta').textContent = `${item.category}${item.location ? ' · ' + item.location : ''}`;
+      const linkEl = document.getElementById('det-link');
+      linkEl.classList.toggle('hidden', !item.link || !isHttpUrl(item.link));
+      linkEl.href = item.link && isHttpUrl(item.link) ? item.link : '#';
       document.getElementById('det-desc').textContent = item.desc || 'تفاصيل إضافية عند التواصل.';
       document.getElementById('det-price').textContent = item.price || 'عند التواصل';
       document.getElementById('det-wa').href = `https://wa.me/${digits}?text=${waText}`;
@@ -2252,6 +2805,10 @@
           <img src="${escapeHtml(im)}" alt="" class="w-full h-full object-cover hover:scale-105 transition" />
         </button>
       `).join('');
+      const videoWrap = document.getElementById('det-video');
+      const videoUrl = getVideoUrl(item.video);
+      videoWrap.innerHTML = videoUrl ? videoPlayerMarkup(videoUrl) : '';
+      videoWrap.classList.toggle('hidden', !videoUrl);
       document.getElementById('modal-ad-details').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
@@ -2268,9 +2825,13 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderAll();
       updateAdImagesPreview();
+      updateAdVideoPreview();
       updateAdDescCounter();
       if (window.location.hash === '#admin') navigate('admin');
       if (window.lucide) lucide.createIcons();
+      initCloud().catch(error => {
+        setCloudStatus(`تعذّر الاتصال بـ Supabase: ${cloudErrorMessage(error)}`, true);
+      });
     });
   </script>
 </body>
