@@ -274,7 +274,7 @@
                 مسوّق رقمي | أخصائي SEO وإدارة المنصات الرقمية | تنمية حضور المشاريع وتنسيق الفرص في دمشق وريفها – ورد للتسويق
               </p>
               <p id="hero-slogan" class="text-sm font-semibold text-gray-400">
-                «نصنع لاسمك أثراً.. ونترك بصمة لا تموت»
+                «نصنع لاسمك أثر.. ونترك بصمة لا تموت»
               </p>
             </div>
 
@@ -578,7 +578,7 @@
           خدمة التسويق عبر الهاتف · عن ورد للتسويق
         </div>
         <h2 id="about-title" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold gold-text">ورد للتسويق</h2>
-        <p class="text-sm font-semibold text-gray-300">«نصنع لاسمك أثراً.. ونترك بصمة لا تموت»</p>
+        <p class="text-sm font-semibold text-gray-300">«نصنع لاسمك أثر.. ونترك بصمة لا تموت»</p>
         <p class="text-sm sm:text-base text-gray-300 leading-relaxed max-w-3xl">
           <strong class="text-white">مسوّق رقمي | أخصائي SEO وإدارة المنصات الرقمية | تنمية حضور المشاريع وتنسيق الفرص في دمشق وريفها – ورد للتسويق</strong>
         </p>
@@ -806,7 +806,7 @@
 
       <!-- Business Owners CTA Card (inspired by reference) -->
       <div class="rounded-3xl p-6 sm:p-8 border border-emerald-500/30 bg-gradient-to-br from-[#0e221b] via-[#0d1514] to-[#17130a] text-center space-y-4">
-        <h3 class="text-xl sm:text-2xl font-extrabold text-white">جاهز تصنع لاسمك أثراً في السوق؟</h3>
+        <h3 class="text-xl sm:text-2xl font-extrabold text-white">جاهز تصنع لاسمك أثر في السوق؟</h3>
         <p class="text-sm text-gray-300 max-w-xl mx-auto leading-relaxed">
           احكي لنا عن مشروعك أو عقارك، وبنطلع لك بخطة عملية تحوّل حضورك الرقمي لفرص حقيقية.
         </p>
@@ -814,11 +814,13 @@
           <a id="cta-call-link" href="tel:+963981470580" onclick="handlePhoneClick(event, 'call')"
              class="w-full sm:flex-1 py-3 px-5 rounded-full bg-white text-[#0b0d12] hover:bg-gray-100 font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer select-none ltr">
             <i data-lucide="phone" class="w-4 h-4 shrink-0"></i>
+            <span>اتصال هاتفي</span>
             <span id="cta-call-text">+963 981 470 580</span>
           </a>
           <a id="cta-wa-link" href="https://wa.me/963981470580" target="_blank" rel="noopener noreferrer" onclick="handlePhoneClick(event, 'wa')"
              class="w-full sm:flex-1 py-3 px-5 rounded-full bg-[#22c55e] hover:bg-[#16a34a] text-[#05140b] font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer select-none ltr">
             <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
+            <span>واتساب</span>
             <span id="cta-wa-text">+963 981 470 580</span>
           </a>
         </div>
@@ -1478,10 +1480,10 @@
       <div>
         <h3 class="text-lg font-extrabold text-white">تواصل مع ورد للتسويق</h3>
         <p id="call-modal-num" class="text-xl font-extrabold gold-text mt-2 ltr select-all">+963 981 470 580</p>
-        <p class="text-[11px] text-gray-400 mt-1">تم نسخ الرقم تلقائياً لراحتك</p>
+        <p id="call-modal-copy-status" class="hidden text-[11px] text-emerald-300 mt-1" role="status" aria-live="polite"></p>
       </div>
       <div class="space-y-2.5 pt-1">
-        <button type="button" onclick="copyText(state.profile.phone, 'تم نسخ الرقم: ' + state.profile.phone)" class="btn-gold w-full py-2.5 rounded-xl text-sm flex items-center justify-center gap-2">
+        <button type="button" onclick="copyCallModalNumber()" class="btn-gold w-full py-2.5 rounded-xl text-sm flex items-center justify-center gap-2">
           <i data-lucide="copy" class="w-4 h-4"></i>
           نسخ الرقم
         </button>
@@ -1491,7 +1493,7 @@
         </a>
         <a id="call-modal-tel" href="tel:+963981470580" target="_top" class="w-full py-2.5 rounded-xl text-xs font-semibold border border-white/15 bg-white/5 hover:bg-white/10 text-gray-200 flex items-center justify-center gap-1.5 transition">
           <i data-lucide="phone" class="w-3.5 h-3.5"></i>
-          فتح تطبيق الهاتف (بعد النشر على متصفح خارجي)
+          اتصال مباشر
         </a>
       </div>
     </div>
@@ -1609,7 +1611,7 @@
         titleDisplayMode: 'arabic',
         ownerLoc: 'خدمة التسويق عبر الهاتف · دمشق وريفها',
         desc: 'مسوّق رقمي | أخصائي SEO وإدارة المنصات الرقمية | تنمية حضور المشاريع وتنسيق الفرص في دمشق وريفها – ورد للتسويق',
-        slogan: '«نصنع لاسمك أثراً.. ونترك بصمة لا تموت»',
+        slogan: '«نصنع لاسمك أثر.. ونترك بصمة لا تموت»',
         phone: '+963 981 470 580',
         email: 'Ward.dmc.777@gmail.com',
         instagram: '@ward.marketing.sy',
@@ -1682,7 +1684,7 @@
       brandEn: 'WARD MARKETING',
       ownerLoc: 'خدمة التسويق عبر الهاتف · دمشق وريفها',
       desc: 'مسوّق رقمي | أخصائي SEO وإدارة المنصات الرقمية | تنمية حضور المشاريع وتنسيق الفرص في دمشق وريفها – ورد للتسويق',
-      slogan: '«نصنع لاسمك أثراً.. ونترك بصمة لا تموت»',
+      slogan: '«نصنع لاسمك أثر.. ونترك بصمة لا تموت»',
       phone: '+963 981 470 580',
       email: 'Ward.dmc.777@gmail.com',
       instagram: '@ward.marketing.sy'
@@ -2947,19 +2949,55 @@
       showToast('تم فتح محادثة واتساب جاهزة');
     }
 
+    async function copyCallModalNumber() {
+      const phone = state.profile.phone || '+963 981 470 580';
+      const status = document.getElementById('call-modal-copy-status');
+      if (status) {
+        status.textContent = '';
+        status.classList.add('hidden');
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(phone);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = phone;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          try {
+            ta.select();
+            if (!document.execCommand('copy')) throw new Error('Clipboard copy was rejected');
+          } finally {
+            ta.remove();
+          }
+        }
+        if (status) {
+          status.textContent = 'تم نسخ الرقم بنجاح';
+          status.classList.remove('hidden');
+        }
+      } catch {
+        showToast('تعذّر نسخ الرقم', 'error');
+      }
+    }
+
     
     function handlePhoneClick(event, mode) {
       const phone = state.profile.phone || '+963 981 470 580';
       if (mode === 'call') {
         event.preventDefault();
-        copyText(phone, 'تم نسخ الرقم: ' + phone + ' — الصقه بالهاتف للاتصال');
         const m = document.getElementById('modal-call');
         if (m) {
           const numEl = document.getElementById('call-modal-num');
+          const copyStatus = document.getElementById('call-modal-copy-status');
           const waEl = document.getElementById('call-modal-wa');
           const telEl = document.getElementById('call-modal-tel');
           const digits = cleanPhoneDigits(phone);
           if (numEl) numEl.textContent = phone;
+          if (copyStatus) {
+            copyStatus.textContent = '';
+            copyStatus.classList.add('hidden');
+          }
           if (waEl) waEl.href = 'https://wa.me/' + digits;
           if (telEl) telEl.href = 'tel:+' + digits;
           m.classList.remove('hidden');
