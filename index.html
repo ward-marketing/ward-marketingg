@@ -833,7 +833,11 @@
     </section>
 
     <!-- ==================== VIEW: ADMIN PANEL ==================== -->
-    <section id="view-admin" class="hidden tab-fade space-y-6">
+    <section id="view-admin" class="hidden tab-fade space-y-6" data-nosnippet>
+      <div id="admin-panel-mount"></div>
+    </section>
+    <template id="admin-panel-template" data-nosnippet>
+    <div id="admin-panel-content" class="space-y-6" data-nosnippet>
       <!-- Lock Screen -->
       <div id="admin-lock" class="surface-card rounded-3xl p-6 sm:p-10 max-w-md mx-auto text-center space-y-5">
         <div class="w-14 h-14 mx-auto rounded-2xl bg-[#e5c158]/15 text-[#e5c158] flex items-center justify-center">
@@ -1228,7 +1232,8 @@
           </div>
         </div>
       </div>
-    </section>
+    </div>
+    </template>
   </main>
 
   <section class="max-w-6xl mx-auto px-4 sm:px-6 mt-8" aria-labelledby="service-area-title">
@@ -1313,7 +1318,7 @@
 
       <div class="border-t border-white/10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] sm:text-xs text-gray-500">
         <div class="flex items-center gap-2.5">
-          <button type="button" onclick="navigate('admin')" aria-label="دخول المالك" title="إدارة المنصة"
+          <button type="button" onclick="navigate('admin')" aria-label="دخول المالك" title="إدارة المنصة" data-nosnippet
                   class="inline-flex items-center gap-1 text-gray-400 hover:text-[#e5c158] border border-white/10 hover:border-[#e5c158]/40 bg-white/[0.03] transition px-2 py-1 rounded-lg">
             <i data-lucide="lock" class="w-3.5 h-3.5"></i>
           </button>
@@ -1492,8 +1497,8 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: CHANGE ADMIN PIN ==================== -->
-  <div id="modal-change-pin" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+  <template id="admin-pin-modal-template" data-nosnippet>
+  <div id="modal-change-pin" data-nosnippet class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="surface-card rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4 relative">
       <button type="button" onclick="closeModal('modal-change-pin')" class="absolute left-4 top-4 p-1.5 rounded-lg text-gray-400 hover:bg-white/10 hover:text-white">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1525,6 +1530,7 @@
       </form>
     </div>
   </div>
+  </template>
 
   <!-- ==================== MODAL: CONFIRM ==================== -->
   <div id="modal-confirm" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
@@ -2060,7 +2066,23 @@
       document.getElementById('offers')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    function ensureAdminPanel() {
+      const mount = document.getElementById('admin-panel-mount');
+      if (!mount || mount.firstElementChild) return;
+      const panelTemplate = document.getElementById('admin-panel-template');
+      const pinModalTemplate = document.getElementById('admin-pin-modal-template');
+      if (!panelTemplate || !pinModalTemplate) throw new Error('تعذّر تحميل لوحة الإدارة.');
+      mount.append(panelTemplate.content.cloneNode(true));
+      document.body.append(pinModalTemplate.content.cloneNode(true));
+      renderProfile();
+      updateAdImagesPreview();
+      updateAdVideoPreview();
+      updateAdDescCounter();
+      renderCloudAuth();
+    }
+
     function navigate(view, closeMenu = false, updateHash = true) {
+      if (view === 'admin') ensureAdminPanel();
       const views = ['home', 'listings', 'about', 'admin'];
       views.forEach(v => {
         const el = document.getElementById('view-' + v);
@@ -2243,23 +2265,25 @@
       document.getElementById('share-email').textContent = p.email;
       document.getElementById('share-ig').textContent = p.instagram;
 
-      // Populate admin profile form
-      document.getElementById('prof-brand-ar').value = p.brandAr;
-      document.getElementById('prof-brand-en').value = p.brandEn;
-      document.getElementById('prof-title-display').value = titleDisplayMode;
-      document.getElementById('prof-owner-loc').value = p.ownerLoc;
-      document.getElementById('prof-slogan').value = p.slogan;
-      document.getElementById('prof-phone').value = p.phone;
-      document.getElementById('prof-email').value = p.email;
-      document.getElementById('prof-instagram').value = p.instagram;
-      
-      const gbpIn = document.getElementById('prof-gbp'); if (gbpIn) gbpIn.value = p.gbp || '';
-      document.getElementById('prof-desc').value = p.desc;
-      const soc = p.socials || {};
-      ['facebook', 'instagram', 'linkedin', 'x', 'youtube', 'telegram', 'reddit'].forEach(k => {
-        const el = document.getElementById('prof-soc-' + k);
-        if (el) el.value = soc[k] || '';
-      });
+      // Populate admin profile form when the lazily-mounted panel is present.
+      const brandArInput = document.getElementById('prof-brand-ar');
+      if (brandArInput) {
+        brandArInput.value = p.brandAr;
+        document.getElementById('prof-brand-en').value = p.brandEn;
+        document.getElementById('prof-title-display').value = titleDisplayMode;
+        document.getElementById('prof-owner-loc').value = p.ownerLoc;
+        document.getElementById('prof-slogan').value = p.slogan;
+        document.getElementById('prof-phone').value = p.phone;
+        document.getElementById('prof-email').value = p.email;
+        document.getElementById('prof-instagram').value = p.instagram;
+        const gbpIn = document.getElementById('prof-gbp'); if (gbpIn) gbpIn.value = p.gbp || '';
+        document.getElementById('prof-desc').value = p.desc;
+        const soc = p.socials || {};
+        ['facebook', 'instagram', 'linkedin', 'x', 'youtube', 'telegram', 'reddit'].forEach(k => {
+          const el = document.getElementById('prof-soc-' + k);
+          if (el) el.value = soc[k] || '';
+        });
+      }
       renderSocials();
     }
 
