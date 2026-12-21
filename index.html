@@ -255,7 +255,7 @@
       </div>
 
       <!-- Dynamic Stats -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
         <div class="surface-card rounded-2xl p-4 sm:p-5 text-center">
           <div id="stat-total" class="text-2xl sm:text-3xl font-extrabold gold-text">0</div>
           <div class="text-xs sm:text-sm text-gray-400 mt-1">إجمالي العروض المسجلة</div>
@@ -271,6 +271,10 @@
         <div class="surface-card rounded-2xl p-4 sm:p-5 text-center">
           <div id="stat-marketing" class="text-2xl sm:text-3xl font-extrabold gold-text">0</div>
           <div id="stat-marketing-label" class="text-xs sm:text-sm text-gray-400 mt-1">خدمات وباقات تسويق</div>
+        </div>
+        <div class="surface-card rounded-2xl p-4 sm:p-5 text-center">
+          <div id="stat-services" class="text-2xl sm:text-3xl font-extrabold emerald-text">0</div>
+          <div class="text-xs sm:text-sm text-gray-400 mt-1">خدمات ومعاملات</div>
         </div>
       </div>
 
@@ -425,6 +429,7 @@
           <button type="button" data-cat="all" onclick="setCategory('all')" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-bold bg-[#e5c158] text-[#0b0d12]">الكل</button>
           <button type="button" data-cat="عقاري" onclick="setCategory('عقاري')" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 text-gray-300 hover:bg-white/5">مشاريع نسوّق لها</button>
           <button type="button" data-cat="تسويقي" onclick="setCategory('تسويقي')" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 text-gray-300 hover:bg-white/5">خدمات تسويق</button>
+          <button type="button" data-cat="خدمات ومعاملات" onclick="setCategory('خدمات ومعاملات')" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 text-gray-300 hover:bg-white/5">خدمات ومعاملات</button>
           <select id="status-filter" onchange="renderListings()" class="input-dark !w-auto !py-1.5 !text-xs">
             <option value="all">كل الحالات</option>
             <option value="متاح">متاح</option>
@@ -767,6 +772,8 @@
               <div>
                 <h3 class="text-sm font-bold text-white">الحفظ السحابي</h3>
                 <p id="cloud-status" class="text-xs text-gray-400 mt-1">جارٍ الاتصال بـ Supabase...</p>
+                <p id="cloud-dirty-notice" class="hidden mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">هناك تعديلات غير منشورة سحابياً.</p>
+                <p id="admin-private-status" class="mt-2 text-xs text-gray-500">البيانات الداخلية لا تظهر للزوار وتُحفظ في جدول خاص بالمشرف.</p>
               </div>
               <button type="button" id="cloud-signout" onclick="signOutCloud()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold border border-white/15 text-gray-200 hover:bg-white/5">تسجيل الخروج السحابي</button>
             </div>
@@ -787,7 +794,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label class="block text-xs text-gray-400 mb-1">كود العرض *</label>
-                <input id="ad-code" type="text" placeholder="مثال: WM-101" class="input-dark ltr text-right" required />
+                <input id="ad-code" type="text" oninput="checkDuplicateListingCode()" placeholder="مثال: WM-101" class="input-dark ltr text-right" required />
               </div>
               <div class="sm:col-span-2 lg:col-span-2">
                 <label class="block text-xs text-gray-400 mb-1">عنوان الإعلان *</label>
@@ -798,6 +805,7 @@
                 <select id="ad-category" class="input-dark">
                   <option value="عقاري">عقاري</option>
                   <option value="تسويقي">تسويقي</option>
+                  <option value="خدمات ومعاملات">خدمات ومعاملات</option>
                 </select>
               </div>
               <div>
@@ -826,6 +834,30 @@
                   <span id="ad-submit-text">حفظ الإعلان</span>
                 </button>
               </div>
+            </div>
+            <div class="space-y-3 rounded-xl border border-white/10 bg-black/20 p-4">
+              <div>
+                <h4 class="text-sm font-bold text-white">بيانات داخلية — للمشرف فقط</h4>
+                <p class="mt-1 text-[11px] text-gray-500">تُحفظ في جدول محمي بصلاحيات المشرف ولا تُضاف إلى بيانات الموقع العامة.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="ad-internal-source" class="block text-xs text-gray-400 mb-1">المصدر / الجهة</label>
+                  <input id="ad-internal-source" data-private type="text" class="input-dark" autocomplete="off" />
+                </div>
+                <div>
+                  <label for="ad-internal-phone" class="block text-xs text-gray-400 mb-1">رقم تواصل داخلي</label>
+                  <input id="ad-internal-phone" data-private type="tel" class="input-dark ltr text-right" autocomplete="off" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label for="ad-internal-notes" class="block text-xs text-gray-400 mb-1">ملاحظات خاصة</label>
+                  <textarea id="ad-internal-notes" data-private rows="2" class="input-dark"></textarea>
+                </div>
+              </div>
+            </div>
+            <p id="ad-code-warning" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200"></p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="copyListingSummary()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-white/15 text-gray-200 hover:bg-white/5">نسخ صيغة مختصرة للمشاركة</button>
             </div>
             <div>
               <div class="flex items-center justify-between mb-1">
@@ -1061,9 +1093,9 @@
                 عندك طريقتين مجانيتين 100%:
                 <ul class="mt-2 mr-5 space-y-1.5 text-xs sm:text-sm text-gray-400 list-disc">
                   <li><span class="text-white font-semibold">أضف إعدادات Supabase مرة واحدة:</span> أنشئ مشروعاً مجانياً، ثم انسخ Project URL و anon/public key من Project Settings → API والصقهما في SUPABASE_CONFIG أعلى كود الصفحة.</li>
-                  <li><span class="text-white font-semibold">جهّز القاعدة والتخزين:</span> أنشئ جدولاً اسمه <span class="ltr text-emerald-300">site_state</span> بعمود <span class="ltr text-emerald-300">id</span> (integer, primary key) وعمود <span class="ltr text-emerald-300">data</span> (jsonb). أنشئ bucket عاماً باسم <span class="ltr text-emerald-300">ward-media</span> وحد الحجم 50MB. سياسات SQL موجودة أعلى كود الصفحة؛ استبدل <span class="ltr">ADMIN_EMAIL_REPLACE_ME</span> ببريد المشرف قبل تشغيلها في SQL Editor.</li>
+                  <li><span class="text-white font-semibold">جهّز القاعدة والتخزين:</span> أنشئ جدولاً اسمه <span class="ltr text-emerald-300">site_state</span> بعمود <span class="ltr text-emerald-300">id</span> (integer, primary key) وعمود <span class="ltr text-emerald-300">data</span> (jsonb). أنشئ bucket عاماً باسم <span class="ltr text-emerald-300">ward-media</span> وحد الحجم 50MB. نفّذ أيضاً SQL إنشاء جدول <span class="ltr text-emerald-300">admin_listing_data</span> المحمي لحقول المشرف الخاصة. استبدل <span class="ltr">ADMIN_EMAIL_REPLACE_ME</span> ببريد المشرف قبل تشغيل SQL في Editor.</li>
                   <li><span class="font-bold text-white">أنشئ مستخدم الإدارة السحابي:</span> من Authentication → Users أضف مستخدم المشرف بالبريد نفسه، وعطّل التسجيل العام. أدخل بياناته في لوحة الإدارة بعد رمز الإدارة. فعّل Realtime لجدول <span class="ltr">site_state</span> من Database → Publications. هذا الحساب لا يغيّر الرقم السري الحالي.</li>
-                  <li><span class="font-bold text-white">انسخ سياسات SQL من ملاحظات الإعداد أعلى الملف</span> إلى SQL Editor في Supabase، ثم ارفع ملف <span class="ltr">index.html</span> إلى GitHub Pages. بعد ذلك تُحدّث الإعلانات للزوار فوراً.</li>
+                  <li><span class="font-bold text-white">انسخ إعدادات SQL من ملاحظات الإعداد أعلى الملف</span> إلى SQL Editor في Supabase، بما فيها إعداد جدول الحقول الداخلية مرة واحدة، ثم ارفع ملف <span class="ltr">index.html</span> إلى GitHub Pages. بعد ذلك تُحدّث الإعلانات والعدادات للزوار فوراً، بينما تبقى بيانات المشرف في جدول خاص لا تسمح سياساته بالقراءة العامة.</li>
                 </ul>
               </li>
             </ol>
@@ -1382,9 +1414,26 @@
         with check (bucket_id = 'ward-media' and (auth.jwt() ->> 'email') = 'ADMIN_EMAIL_REPLACE_ME');
       create policy "Signed-in users can delete ward media" on storage.objects
         for delete to authenticated using (bucket_id = 'ward-media' and (auth.jwt() ->> 'email') = 'ADMIN_EMAIL_REPLACE_ME');
+
+      -- Private listing details: run this once after replacing the admin email above.
+      create table if not exists public.admin_listing_data (
+        listing_id text primary key,
+        source text not null default '',
+        notes text not null default '',
+        contact_phone text not null default '',
+        updated_at timestamptz not null default now()
+      );
+      alter table public.admin_listing_data enable row level security;
+      revoke all on public.admin_listing_data from anon, authenticated;
+      grant select, insert, update, delete on public.admin_listing_data to authenticated;
+      create policy "Only the configured admin can access private listing data" on public.admin_listing_data
+        for all to authenticated
+        using ((auth.jwt() ->> 'email') = 'ADMIN_EMAIL_REPLACE_ME')
+        with check ((auth.jwt() ->> 'email') = 'ADMIN_EMAIL_REPLACE_ME');
     */
 
     const STORAGE_KEY = 'ward_marketing_app_v1';
+    const PRIVATE_LISTING_TABLE = 'admin_listing_data';
 
     /* __EMBEDDED_DATA_START__ */
     const DEFAULT_STATE = {
@@ -1456,6 +1505,11 @@
     /* __EMBEDDED_DATA_END__ */
 
     let state = loadState();
+    state.listings = state.listings.map(toPublicListing);
+    let privateListingData = {};
+    let privateListingDataLoaded = false;
+    const unpublishedChanges = new Set();
+    let lastCloudUpdatedAt = '';
     let cloudClient = null;
     let cloudUser = null;
     let cloudChannel = null;
@@ -1489,7 +1543,10 @@
 
     function persistState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          ...state,
+          listings: state.listings.map(toPublicListing)
+        }));
       } catch (e) {}
     }
 
@@ -1504,21 +1561,103 @@
       el.className = `text-xs mt-1 ${isError ? 'text-red-300' : 'text-gray-400'}`;
     }
 
+    function setUnpublishedChanges(hasChanges, source = 'site') {
+      if (hasChanges) unpublishedChanges.add(source);
+      else unpublishedChanges.delete(source);
+      const hasChangesPending = unpublishedChanges.size > 0;
+      const notice = document.getElementById('cloud-dirty-notice');
+      if (notice) notice.classList.toggle('hidden', !hasChangesPending);
+      if (hasChangesPending) setCloudStatus('توجد تعديلات محلية غير منشورة سحابياً.', true);
+      else renderCloudAuth();
+    }
+
+    function setPrivateDataStatus(message, isError = false) {
+      const el = document.getElementById('admin-private-status');
+      if (!el) return;
+      el.textContent = message;
+      el.className = `mt-2 text-xs ${isError ? 'text-amber-200' : 'text-gray-500'}`;
+    }
+
     function renderCloudAuth() {
       const form = document.getElementById('cloud-login-form');
       const signOut = document.getElementById('cloud-signout');
       if (form) form.classList.toggle('hidden', Boolean(cloudUser));
       if (signOut) signOut.classList.toggle('hidden', !cloudUser);
-      if (cloudUser) {
+      if (unpublishedChanges.size > 0) {
+        setCloudStatus('توجد تعديلات محلية غير منشورة سحابياً.', true);
+      } else if (cloudUser) {
         setCloudStatus(`متصل بالحساب السحابي: ${cloudUser.email || 'مستخدم موثّق'}`);
       } else if (cloudClient) {
         setCloudStatus('متصل للقراءة العامة؛ سجّل دخول الحساب السحابي للنشر أو التعديل.');
       }
     }
 
-    function applyCloudState(remote) {
+    async function loadAdminListingData() {
+      if (!cloudClient || !cloudUser) {
+        privateListingData = {};
+        privateListingDataLoaded = false;
+        setPrivateDataStatus('سجّل الدخول السحابي بحساب المشرف لتحميل البيانات الداخلية.');
+        return false;
+      }
+      try {
+        const { data, error } = await cloudClient
+          .from(PRIVATE_LISTING_TABLE)
+          .select('listing_id, source, notes, contact_phone');
+        if (error) throw error;
+        privateListingData = Object.fromEntries((data || []).map(item => [item.listing_id, {
+          source: item.source || '',
+          notes: item.notes || '',
+          phone: item.contact_phone || ''
+        }]));
+        privateListingDataLoaded = true;
+        setPrivateDataStatus('الحقول الداخلية محمّلة من مساحة المشرف الخاصة؛ لا تظهر للزوار.');
+        return true;
+      } catch (error) {
+        privateListingData = {};
+        privateListingDataLoaded = false;
+        setPrivateDataStatus(`تعذّر تحميل الحقول الداخلية (${cloudErrorMessage(error)}). تحقّق من إعداد جدول المشرف الخاص وسياساته.`, true);
+        return false;
+      }
+    }
+
+    async function saveAdminListingData(listingId, details) {
+      const privateDetails = {
+        source: details.source.trim(),
+        notes: details.notes.trim(),
+        phone: details.phone.trim()
+      };
+      if (!Object.values(privateDetails).some(Boolean) && !privateListingData[listingId]) return;
+      if (!privateListingDataLoaded || !cloudClient || !cloudUser) {
+        throw new Error('سجّل الدخول السحابي ونفّذ إعداد جدول البيانات الداخلية قبل حفظ هذه الحقول.');
+      }
+      if (!Object.values(privateDetails).some(Boolean)) {
+        const { error } = await cloudClient.from(PRIVATE_LISTING_TABLE).delete().eq('listing_id', listingId);
+        if (error) throw error;
+        delete privateListingData[listingId];
+        return;
+      }
+      const { error } = await cloudClient.from(PRIVATE_LISTING_TABLE).upsert({
+        listing_id: listingId,
+        source: privateDetails.source,
+        notes: privateDetails.notes,
+        contact_phone: privateDetails.phone,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'listing_id' });
+      if (error) throw error;
+      privateListingData[listingId] = privateDetails;
+    }
+
+    function toPublicListing(listing) {
+      const publicFields = ['id', 'code', 'title', 'category', 'location', 'link', 'price', 'status', 'desc', 'images', 'image', 'video', 'updatedAt'];
+      return Object.fromEntries(publicFields
+        .filter(field => Object.prototype.hasOwnProperty.call(listing, field))
+        .map(field => [field, listing[field]]));
+    }
+
+    function applyCloudState(remote, updatedAt = '') {
       if (!remote || !Array.isArray(remote.listings) || !remote.profile) return;
       const localPin = state.pin;
+      if (updatedAt) lastCloudUpdatedAt = updatedAt;
       state = {
         ...DEFAULT_STATE,
         ...remote,
@@ -1528,9 +1667,10 @@
           ...remote.profile,
           socials: { ...DEFAULT_STATE.profile.socials, ...(remote.profile.socials || {}) }
         },
-        listings: remote.listings,
+        listings: remote.listings.map(toPublicListing),
         articles: Array.isArray(remote.articles) ? remote.articles : []
       };
+      setUnpublishedChanges(false);
       persistState();
       renderAll();
     }
@@ -1549,21 +1689,30 @@
       cloudClient.auth.onAuthStateChange((_event, session) => {
         cloudUser = session?.user || null;
         renderCloudAuth();
+        if (cloudUser && isAdminUnlocked) loadAdminListingData();
+        else if (!cloudUser) {
+          privateListingData = {};
+          privateListingDataLoaded = false;
+          setPrivateDataStatus('سجّل الدخول السحابي بحساب المشرف لتحميل البيانات الداخلية.');
+        } else {
+          setPrivateDataStatus('افتح لوحة الإدارة بعد تسجيل الدخول لتحميل البيانات الداخلية.');
+        }
       });
 
       const { data: sessionData, error: sessionError } = await cloudClient.auth.getSession();
       if (sessionError) throw sessionError;
       cloudUser = sessionData.session?.user || null;
 
-      const { data, error } = await cloudClient.from('site_state').select('data').eq('id', 1).maybeSingle();
+      const { data, error } = await cloudClient.from('site_state').select('data, updated_at').eq('id', 1).maybeSingle();
       if (error) throw error;
-      if (data?.data) applyCloudState(data.data);
+      if (data?.data) applyCloudState(data.data, data.updated_at);
       else setCloudStatus('اتصلت الخدمة السحابية؛ لم تُنشر بيانات بعد. سجّل الدخول واحفظ التغييرات لنشرها.');
+      if (cloudUser && isAdminUnlocked) await loadAdminListingData();
 
       cloudChannel = cloudClient
         .channel('ward-site-state')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'site_state', filter: 'id=eq.1' }, payload => {
-          if (payload.new?.data) applyCloudState(payload.new.data);
+          if (payload.new?.data) applyCloudState(payload.new.data, payload.new.updated_at);
         })
         .subscribe(status => {
           if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
@@ -1590,6 +1739,7 @@
       cloudUser = data.user;
       document.getElementById('cloud-password').value = '';
       renderCloudAuth();
+      await loadAdminListingData();
       showToast('تم تسجيل الدخول السحابي بنجاح');
     }
 
@@ -1602,6 +1752,9 @@
         return;
       }
       cloudUser = null;
+      privateListingData = {};
+      privateListingDataLoaded = false;
+      setPrivateDataStatus('سجّل الدخول السحابي بحساب المشرف لتحميل البيانات الداخلية.');
       renderCloudAuth();
     }
 
@@ -1629,15 +1782,17 @@
             ? await uploadImageToStorage(image, listing.id, i)
             : image);
         }
-        listings.push({ ...listing, images: storedImages, image: storedImages[0] || '' });
+        listings.push(toPublicListing({ ...listing, images: storedImages, image: storedImages[0] || '' }));
       }
       const { pin: _localOnlyPin, ...publicState } = state;
       publicState.listings = listings;
+      const updatedAt = new Date().toISOString();
       const { error } = await cloudClient
         .from('site_state')
-        .upsert({ id: 1, data: publicState, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+        .upsert({ id: 1, data: publicState, updated_at: updatedAt }, { onConflict: 'id' });
       if (error) throw error;
       state = { ...state, listings };
+      lastCloudUpdatedAt = updatedAt;
     }
 
     async function publishCurrentState() {
@@ -1645,6 +1800,7 @@
       try {
         await publishCloudState();
         persistState();
+        setUnpublishedChanges(false);
         renderAll();
         showToast('تم النشر أونلاين بنجاح');
       } catch (error) {
@@ -1916,15 +2072,18 @@
     }
 
     function renderStats() {
-      const total = state.listings.length;
-      const available = state.listings.filter(x => x.status === 'متاح').length;
-      const realEstate = state.listings.filter(x => x.category === 'عقاري').length;
-      const marketing = state.listings.filter(x => x.category === 'تسويقي').length;
+      const publicListings = state.listings.map(toPublicListing);
+      const total = publicListings.length;
+      const available = publicListings.filter(x => x.status === 'متاح').length;
+      const realEstate = publicListings.filter(x => x.category === 'عقاري').length;
+      const marketing = publicListings.filter(x => x.category === 'تسويقي').length;
+      const services = publicListings.filter(x => x.category === 'خدمات ومعاملات').length;
 
       document.getElementById('stat-total').textContent = total;
       document.getElementById('stat-available').textContent = available;
       document.getElementById('stat-realestate').textContent = realEstate;
       document.getElementById('stat-marketing').textContent = marketing;
+      document.getElementById('stat-services').textContent = services;
       document.getElementById('stat-marketing-label').textContent = marketing === 1 ? 'خدمة تسويق' : 'خدمات وباقات تسويق';
     }
 
@@ -1943,6 +2102,39 @@
       if (status === 'متاح') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
       if (status === 'محجوز') return 'bg-[#e5c158]/15 text-[#f1d377] border-[#e5c158]/30';
       return 'bg-red-500/15 text-red-300 border-red-500/30';
+    }
+
+    function formatShortUpdate(item) {
+      const timestamp = item.updatedAt || lastCloudUpdatedAt;
+      if (!timestamp) return 'آخر تحديث';
+      const date = new Date(timestamp);
+      if (Number.isNaN(date.getTime())) return 'آخر تحديث';
+      const shortDate = new Intl.DateTimeFormat('ar-SY', { day: 'numeric', month: 'short' }).format(date);
+      return `آخر تحديث ${shortDate}`;
+    }
+
+    function checkDuplicateListingCode() {
+      const codeInput = document.getElementById('ad-code');
+      const warning = document.getElementById('ad-code-warning');
+      const code = codeInput.value.trim().toLowerCase();
+      const editId = document.getElementById('ad-edit-id').value;
+      const duplicate = code && state.listings.some(item =>
+        item.id !== editId && String(item.code || '').trim().toLowerCase() === code
+      );
+      warning.textContent = duplicate ? 'هذا الكود مستخدم لإعلان آخر. اختر كوداً فريداً قبل الحفظ.' : '';
+      warning.classList.toggle('hidden', !duplicate);
+      codeInput.setCustomValidity(duplicate ? 'كود العرض مستخدم مسبقاً.' : '');
+      return !duplicate;
+    }
+
+    function copyListingSummary() {
+      const code = document.getElementById('ad-code').value.trim();
+      const title = document.getElementById('ad-title').value.trim();
+      const price = document.getElementById('ad-price').value.trim();
+      const url = new URL(window.location.href);
+      url.hash = code || 'offers';
+      const summary = [code, title, price, url.href].filter(Boolean).join(' | ');
+      copyText(summary, 'تم نسخ الصيغة المختصرة للمشاركة');
     }
 
     function renderListings() {
@@ -1967,7 +2159,8 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(item => {
+      grid.innerHTML = filtered.map(rawItem => {
+        const item = toPublicListing(rawItem);
         const waText = encodeURIComponent(`مرحباً ${state.profile.brandAr}، حاب أستفسر عن العرض:\nالكود: ${item.code}\nالعنوان: ${item.title}`);
         const imgs = getItemImages(item);
         return `
@@ -1985,6 +2178,7 @@
                 <div class="flex items-center gap-1.5">
                   ${getVideoUrl(item.video) ? `<span class="px-2 py-1 rounded-full text-[10px] font-bold border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">فيديو</span>` : ''}
                   <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${statusBadge(item.status)}">${escapeHtml(item.status)}</span>
+                  <span class="px-2 py-1 rounded-full text-[10px] font-semibold border border-white/10 bg-white/[0.03] text-gray-400">${escapeHtml(formatShortUpdate(item))}</span>
                 </div>
               </div>
               <div>
@@ -2032,6 +2226,7 @@
         document.getElementById('admin-pin-input').value = '';
         renderAdminLists();
         renderListings();
+        if (cloudUser) loadAdminListingData();
         showToast('أهلاً بك في لوحة إدارة ورد للتسويق');
       } else {
         showToast('رمز الدخول غير صحيح', 'error');
@@ -2078,6 +2273,14 @@
 
     function lockAdmin() {
       isAdminUnlocked = false;
+      privateListingData = {};
+      privateListingDataLoaded = false;
+      setPrivateDataStatus(cloudUser
+        ? 'افتح لوحة الإدارة بعد تسجيل الدخول لتحميل البيانات الداخلية.'
+        : 'سجّل الدخول السحابي بحساب المشرف لتحميل البيانات الداخلية.');
+      document.getElementById('ad-internal-source').value = '';
+      document.getElementById('ad-internal-notes').value = '';
+      document.getElementById('ad-internal-phone').value = '';
       document.getElementById('admin-dashboard').classList.add('hidden');
       document.getElementById('admin-lock').classList.remove('hidden');
       renderListings();
@@ -2138,6 +2341,10 @@
     async function saveListing(e) {
       e.preventDefault();
       if (!ensureCloudWrite()) return;
+      if (!checkDuplicateListingCode()) {
+        document.getElementById('ad-code').focus();
+        return;
+      }
       const linkValue = document.getElementById('ad-link').value.trim();
       if (linkValue && !isHttpUrl(linkValue)) {
         showToast('أدخل رابط إعلان صحيحاً يبدأ بـ https:// أو http://', 'error');
@@ -2151,6 +2358,17 @@
       }
       const id = editId || 'l-' + Date.now();
       const previousState = state;
+      const privateDetails = {
+        source: document.getElementById('ad-internal-source').value,
+        notes: document.getElementById('ad-internal-notes').value,
+        phone: document.getElementById('ad-internal-phone').value
+      };
+      if (Object.values(privateDetails).some(value => value.trim()) && !privateListingDataLoaded) {
+        setPrivateDataStatus('نفّذ إعداد جدول البيانات الداخلية وسجّل الدخول السحابي قبل حفظ هذه الحقول.', true);
+        showToast('تعذّر حفظ الحقول الداخلية: جدول المشرف الخاص غير جاهز.', 'error');
+        return;
+      }
+      setUnpublishedChanges(true, 'ad');
       try {
         const images = [];
         for (let i = 0; i < Math.min(pendingAdImages.length, MAX_AD_IMAGES); i++) {
@@ -2172,7 +2390,8 @@
           desc: document.getElementById('ad-desc').value,
           images,
           image: images[0] || '',
-          video: video || null
+          video: video || null,
+          updatedAt: new Date().toISOString()
         };
         const listings = editId
           ? state.listings.map(item => item.id === editId ? obj : item)
@@ -2180,6 +2399,19 @@
         state = { ...state, listings };
         await publishCloudState();
         persistState();
+        setUnpublishedChanges(false, 'ad');
+        try {
+          await saveAdminListingData(id, privateDetails);
+        } catch (error) {
+          setPrivateDataStatus(`نُشر الإعلان للعامة، لكن تعذّر حفظ بيانات المشرف: ${cloudErrorMessage(error)}`, true);
+          document.getElementById('ad-edit-id').value = id;
+          document.getElementById('ad-form-title').textContent = 'تعديل الإعلان: ' + obj.code;
+          document.getElementById('ad-submit-text').textContent = 'حفظ التعديلات';
+          document.getElementById('ad-cancel-edit').classList.remove('hidden');
+          renderAll();
+          showToast('نُشر الإعلان، لكن لم تُحفظ البيانات الداخلية. أعد المحاولة بعد التحقق من إعداد الجدول.', 'error');
+          return;
+        }
         resetListingForm();
         renderAll();
         showToast('تم النشر أونلاين بنجاح');
@@ -2211,6 +2443,10 @@
       document.getElementById('ad-price').value = item.price || '';
       document.getElementById('ad-status').value = item.status;
       document.getElementById('ad-desc').value = item.desc || '';
+      const privateDetails = privateListingData[item.id] || {};
+      document.getElementById('ad-internal-source').value = privateDetails.source || '';
+      document.getElementById('ad-internal-notes').value = privateDetails.notes || '';
+      document.getElementById('ad-internal-phone').value = privateDetails.phone || '';
       pendingAdImages = getItemImages(item).slice(0, MAX_AD_IMAGES);
       pendingAdVideo = item.video || null;
       pendingVideoFile = null;
@@ -2225,6 +2461,7 @@
       document.getElementById('ad-form-title').textContent = 'تعديل الإعلان: ' + item.code;
       document.getElementById('ad-submit-text').textContent = 'حفظ التعديلات';
       document.getElementById('ad-cancel-edit').classList.remove('hidden');
+      checkDuplicateListingCode();
       document.getElementById('ad-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
@@ -2234,6 +2471,11 @@
       document.getElementById('ad-form-title').textContent = 'إضافة عرض / إعلان جديد';
       document.getElementById('ad-submit-text').textContent = 'حفظ الإعلان';
       document.getElementById('ad-cancel-edit').classList.add('hidden');
+      document.getElementById('ad-code').setCustomValidity('');
+      document.getElementById('ad-code-warning').classList.add('hidden');
+      document.getElementById('ad-internal-source').value = '';
+      document.getElementById('ad-internal-notes').value = '';
+      document.getElementById('ad-internal-phone').value = '';
       clearAdImages();
       removeAdVideo();
       updateAdDescCounter();
@@ -2249,12 +2491,24 @@
     async function deleteListingOnline(id) {
       const previousState = state;
       const removed = state.listings.find(item => item.id === id);
+      setUnpublishedChanges(true, 'site');
       state = { ...state, listings: state.listings.filter(item => item.id !== id) };
       try {
         await publishCloudState();
         persistState();
+        setUnpublishedChanges(false, 'site');
         renderAll();
         showToast('تم حذف الإعلان أونلاين');
+        if (privateListingDataLoaded && privateListingData[id]) {
+          try {
+            const { error } = await cloudClient.from(PRIVATE_LISTING_TABLE).delete().eq('listing_id', id);
+            if (error) throw error;
+            delete privateListingData[id];
+          } catch (error) {
+            setPrivateDataStatus(`حُذف الإعلان العام، لكن تعذّر حذف البيانات الداخلية: ${cloudErrorMessage(error)}`, true);
+            showToast('حُذف الإعلان من الواجهة العامة، لكن تعذّر حذف ملاحظاته الداخلية.', 'error');
+          }
+        }
         if (removed?.video) {
           try {
             await deleteStoredVideo(removed.video);
@@ -2274,6 +2528,7 @@
     function saveProfile(e) {
       e.preventDefault();
       if (!ensureCloudWrite()) return;
+      setUnpublishedChanges(true, 'profile');
       state.profile = {
         brandAr: document.getElementById('prof-brand-ar').value.trim(),
         brandEn: document.getElementById('prof-brand-en').value.trim(),
@@ -2304,6 +2559,7 @@
       }
       persistState();
       publishCloudState().then(() => {
+        setUnpublishedChanges(false, 'profile');
         renderAll();
         showToast('تم النشر أونلاين بنجاح');
       }).catch(error => {
@@ -2316,9 +2572,11 @@
       if (!ensureCloudWrite()) return;
       openConfirm('هل تريد استعادة البيانات الافتراضية؟ سيتم استبدال تعديلاتك الحالية.', () => {
         const previousState = state;
+        setUnpublishedChanges(true);
         state = JSON.parse(JSON.stringify(DEFAULT_STATE));
         publishCloudState().then(() => {
           persistState();
+          setUnpublishedChanges(false, 'site');
           renderAll();
           showToast('تم النشر أونلاين بنجاح');
         }).catch(error => {
@@ -2346,6 +2604,7 @@
           const parsed = JSON.parse(ev.target.result);
           if (!parsed.profile || !Array.isArray(parsed.listings)) throw new Error('invalid');
           if (!ensureCloudWrite()) return;
+          setUnpublishedChanges(true);
           previousState = state;
           state = parsed;
           for (const listing of state.listings) {
@@ -2367,6 +2626,7 @@
             throw error;
           }
           persistState();
+          setUnpublishedChanges(false, 'site');
           renderAll();
           showToast('تم النشر أونلاين بنجاح');
         } catch (err) {
@@ -2887,6 +3147,14 @@
       updateAdImagesPreview();
       updateAdVideoPreview();
       updateAdDescCounter();
+      const markCloudChanges = event => {
+        if (event.target.closest('[data-private]')) return;
+        setUnpublishedChanges(true, event.currentTarget.id === 'ad-form' ? 'ad' : 'profile');
+      };
+      document.querySelectorAll('#ad-form, #atab-profile').forEach(form => {
+        form.addEventListener('input', markCloudChanges);
+        form.addEventListener('change', markCloudChanges);
+      });
       if (window.lucide) lucide.createIcons();
       initCloud().then(handleHashNavigation).catch(error => {
         setCloudStatus(`تعذّر الاتصال بـ Supabase: ${cloudErrorMessage(error)}`, true);
