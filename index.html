@@ -408,7 +408,7 @@
 
     <!-- ==================== VIEW: LISTINGS / ADS ==================== -->
     <section id="view-listings" class="hidden tab-fade space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div id="offers" style="scroll-margin-top: 6rem" class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <div class="text-xs font-semibold gold-text">خدمات وباقات ومشاريع قيد التسويق</div>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">الإعلانات والعروض التسويقية</h2>
@@ -1689,6 +1689,14 @@
       }
     }
 
+    function shareAdLink(id) {
+      const item = state.listings.find(listing => listing.id === id);
+      if (!item) return;
+      const url = new URL(window.location.href);
+      url.hash = item.code;
+      copyText(url.href, 'تم نسخ رابط الإعلان');
+    }
+
     function fallbackCopy(text, successMsg) {
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -1705,7 +1713,20 @@
       ta.remove();
     }
 
-    function navigate(view, closeMenu = false) {
+    function getHashValue() {
+      const value = window.location.hash.slice(1);
+      try {
+        return decodeURIComponent(value).trim();
+      } catch {
+        return value.trim();
+      }
+    }
+
+    function scrollToOffers() {
+      document.getElementById('offers')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function navigate(view, closeMenu = false, updateHash = true) {
       const views = ['home', 'listings', 'about', 'admin'];
       views.forEach(v => {
         const el = document.getElementById('view-' + v);
@@ -1723,10 +1744,38 @@
       });
 
       if (closeMenu) toggleMobileMenu(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (view === 'listings') {
+        if (updateHash && window.location.hash.toLowerCase() !== '#offers') {
+          window.history.pushState(null, '', '#offers');
+        }
+        scrollToOffers();
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
       if (view === 'admin' && isAdminUnlocked) renderAdminLists();
       if (window.lucide) lucide.createIcons();
     }
+
+    function handleHashNavigation() {
+      const hash = getHashValue();
+      if (!hash) return;
+      if (hash.toLowerCase() === 'admin') {
+        navigate('admin', false, false);
+        return;
+      }
+      if (hash.toLowerCase() === 'offers') {
+        closeModal('modal-ad-details');
+        navigate('listings', false, false);
+        return;
+      }
+
+      const item = state.listings.find(listing => String(listing.code || '').trim().toLowerCase() === hash.toLowerCase());
+      if (!item) return;
+      navigate('listings', false, false);
+      openAdDetails(item.id, false);
+    }
+
+    window.addEventListener('hashchange', handleHashNavigation);
 
     function toggleMobileMenu(force) {
       const menu = document.getElementById('mobile-menu');
@@ -1953,6 +2002,10 @@
               <div class="text-xs font-bold text-white">${escapeHtml(item.price || 'عند التواصل')}</div>
               <div class="flex items-center gap-1.5">
                 ${isAdminUnlocked ? `<button type="button" onclick="editListing('${item.id}', true)" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-[#e5c158]/35 bg-[#e5c158]/10 text-[#f1d377] hover:bg-[#e5c158]/20">تعديل</button>` : ''}
+                <button type="button" onclick="shareAdLink('${item.id}')" aria-label="نسخ رابط الإعلان ${escapeHtml(item.code)}"
+                        class="w-8 h-8 rounded-full border border-white/15 text-gray-300 hover:bg-white/10 hover:text-white flex items-center justify-center transition shrink-0">
+                  <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                </button>
                 <a href="https://wa.me/${digits}?text=${waText}" target="_blank" rel="noopener noreferrer"
                    class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 flex items-center gap-1.5 transition shrink-0">
                   <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
@@ -2780,9 +2833,14 @@
       document.getElementById('lb-next').classList.toggle('hidden', lbImages.length <= 1);
     }
 
-    function openAdDetails(id) {
+    function openAdDetails(id, updateHash = true) {
       const item = state.listings.find(x => x.id === id);
       if (!item) return;
+      if (updateHash) {
+        const url = new URL(window.location.href);
+        url.hash = item.code;
+        if (url.href !== window.location.href) window.history.pushState(null, '', url.href);
+      }
       const imgs = getItemImages(item);
       const digits = cleanPhoneDigits(state.profile.phone);
       const waText = encodeURIComponent(`مرحباً ${state.profile.brandAr}، حاب أستفسر عن العرض:
@@ -2829,10 +2887,10 @@
       updateAdImagesPreview();
       updateAdVideoPreview();
       updateAdDescCounter();
-      if (window.location.hash === '#admin') navigate('admin');
       if (window.lucide) lucide.createIcons();
-      initCloud().catch(error => {
+      initCloud().then(handleHashNavigation).catch(error => {
         setCloudStatus(`تعذّر الاتصال بـ Supabase: ${cloudErrorMessage(error)}`, true);
+        handleHashNavigation();
       });
     });
   </script>
