@@ -3329,9 +3329,12 @@
         form.addEventListener('change', markCloudChanges);
       });
       if (window.lucide) lucide.createIcons();
-      initCloud().then(handleHashNavigation).catch(error => {
+      if (getHashValue().toLowerCase() === 'offers') handleHashNavigation();
+      initCloud().then(() => {
+        if (getHashValue().toLowerCase() !== 'offers') handleHashNavigation();
+      }).catch(error => {
         setCloudStatus(`تعذّر الاتصال بـ Supabase: ${cloudErrorMessage(error)}`, true);
-        handleHashNavigation();
+        if (getHashValue().toLowerCase() !== 'offers') handleHashNavigation();
       });
     });
   </script>
