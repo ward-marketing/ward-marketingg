@@ -577,7 +577,7 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           خدمة التسويق عبر الهاتف · عن ورد للتسويق
         </div>
-        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold gold-text">ورد للتسويق</h2>
+        <h2 id="about-title" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold gold-text">ورد للتسويق</h2>
         <p class="text-sm font-semibold text-gray-300">«نصنع لاسمك أثراً.. ونترك بصمة لا تموت»</p>
         <p class="text-sm sm:text-base text-gray-300 leading-relaxed max-w-3xl">
           <strong class="text-white">مسوّق رقمي | أخصائي SEO وإدارة المنصات الرقمية | تنمية حضور المشاريع وتنسيق الفرص في دمشق وريفها – ورد للتسويق</strong>
@@ -1063,6 +1063,14 @@
               <div>
                 <label class="block text-xs text-gray-400 mb-1">اسم العلامة (إنجليزي)</label>
                 <input id="prof-brand-en" type="text" class="input-dark ltr text-right" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">عرض الاسم في العنوان الرئيسي</label>
+                <select id="prof-title-display" class="input-dark">
+                  <option value="arabic">إظهار الاسم العربي فقط</option>
+                  <option value="english">إظهار الاسم الإنجليزي فقط</option>
+                  <option value="both">إظهار الاثنين معاً (العربي | الإنجليزي)</option>
+                </select>
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">الاسم والموقع (الشريط العلوي)</label>
@@ -1592,6 +1600,7 @@
       profile: {
         brandAr: 'ورد للتسويق',
         brandEn: 'WARD MARKETING',
+        titleDisplayMode: 'arabic',
         ownerLoc: 'خدمة التسويق عبر الهاتف · دمشق وريفها',
         desc: 'مسوّق رقمي | أخصائي SEO وإدارة المنصات الرقمية | تنمية حضور المشاريع وتنسيق الفرص في دمشق وريفها – ورد للتسويق',
         slogan: '«نصنع لاسمك أثراً.. ونترك بصمة لا تموت»',
@@ -2183,12 +2192,21 @@
         ...BUSINESS_PROFILE,
         socials: { ...(state.profile.socials || {}), ...BUSINESS_SOCIAL_LINKS }
       };
+      const titleDisplayMode = ['arabic', 'english', 'both'].includes(state.profile.titleDisplayMode)
+        ? state.profile.titleDisplayMode
+        : 'arabic';
+      const displayName = titleDisplayMode === 'english'
+        ? p.brandEn
+        : titleDisplayMode === 'both'
+          ? `${p.brandAr} | ${p.brandEn}`
+          : p.brandAr;
       const digits = cleanPhoneDigits(p.phone);
       document.getElementById('header-brand-ar').textContent = p.brandAr;
       document.getElementById('header-brand-en').textContent = p.brandEn;
       document.getElementById('header-wa-btn').href = `https://wa.me/${digits}`;
       document.getElementById('hero-owner-loc').textContent = p.ownerLoc;
-      document.getElementById('hero-title').textContent = `${p.brandAr} | ${p.brandEn}`;
+      document.getElementById('hero-title').textContent = displayName;
+      document.getElementById('about-title').textContent = displayName;
       document.getElementById('hero-desc').textContent = p.desc;
       document.getElementById('hero-slogan').textContent = p.slogan;
       document.getElementById('chip-instagram').textContent = p.instagram;
@@ -2228,6 +2246,7 @@
       // Populate admin profile form
       document.getElementById('prof-brand-ar').value = p.brandAr;
       document.getElementById('prof-brand-en').value = p.brandEn;
+      document.getElementById('prof-title-display').value = titleDisplayMode;
       document.getElementById('prof-owner-loc').value = p.ownerLoc;
       document.getElementById('prof-slogan').value = p.slogan;
       document.getElementById('prof-phone').value = p.phone;
@@ -2705,6 +2724,7 @@
       state.profile = {
         brandAr: document.getElementById('prof-brand-ar').value.trim(),
         brandEn: document.getElementById('prof-brand-en').value.trim(),
+        titleDisplayMode: document.getElementById('prof-title-display').value,
         ownerLoc: document.getElementById('prof-owner-loc').value.trim(),
         slogan: document.getElementById('prof-slogan').value.trim(),
         phone: document.getElementById('prof-phone').value.trim(),

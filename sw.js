@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'ward-marketing-shell-v5';
+const CACHE_NAME = 'ward-marketing-shell-v6';
 const SHELL_PATHS = [
   './',
   './manifest.json',
