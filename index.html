@@ -915,6 +915,11 @@
               <button type="button" id="ad-cancel-edit" onclick="resetListingForm()" class="hidden text-xs text-gray-400 hover:text-white">إلغاء التعديل</button>
             </div>
             <input type="hidden" id="ad-edit-id" value="" />
+            <div class="space-y-2 rounded-xl border border-[#e5c158]/20 bg-black/20 p-3">
+              <label for="ad-smart-paste" class="block text-xs font-semibold text-gray-300">لصق ذكي — الصق رسالة الإعلان كاملة لتعبئة الحقول</label>
+              <textarea id="ad-smart-paste" rows="3" class="input-dark leading-relaxed" placeholder="الصق رسالة واتساب هنا..."></textarea>
+              <button type="button" onclick="autoFillListingFromPaste()" class="px-3 py-2 rounded-xl text-xs font-bold border border-[#e5c158]/35 bg-[#e5c158]/10 text-[#f1d377] hover:bg-[#e5c158]/20">تعبئة تلقائية</button>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label class="block text-xs text-gray-400 mb-1">كود العرض *</label>
@@ -1446,9 +1451,15 @@
       <button type="button" onclick="closeModal('modal-ad-details')" class="absolute left-4 top-4 p-1.5 rounded-lg text-gray-400 hover:bg-white/10 hover:text-white">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
-      <div class="flex items-center gap-2 pt-1">
-        <span id="det-code" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 border border-white/10 gold-text ltr"></span>
-        <span id="det-status" class="px-2.5 py-1 rounded-full text-[11px] font-bold border"></span>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 pr-9">
+        <div class="flex items-center gap-2">
+          <span id="det-code" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 border border-white/10 gold-text ltr"></span>
+          <span id="det-status" class="px-2.5 py-1 rounded-full text-[11px] font-bold border"></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="det-copy-link" onclick="copyAdLink(this.dataset.adId)" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-white/15 text-gray-300 hover:bg-white/10">نسخ الرابط</button>
+          <button type="button" id="det-share-link" onclick="shareAd(this.dataset.adId, this, event)" aria-label="مشاركة الإعلان" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-[#e5c158]/30 text-[#f1d377] hover:bg-[#e5c158]/10">مشاركة</button>
+        </div>
       </div>
       <h3 id="det-title" class="text-lg sm:text-xl font-extrabold text-white leading-snug"></h3>
       <div id="det-meta" class="text-xs text-gray-400"></div>
@@ -2031,12 +2042,125 @@
       }
     }
 
-    function shareAdLink(id) {
+    function getAdDirectLink(item) {
+      return `https://ward-marketing.github.io/ward-marketingg/#${encodeURIComponent(String(item.code || '').trim())}`;
+    }
+
+    function copyAdLink(id) {
       const item = state.listings.find(listing => listing.id === id);
       if (!item) return;
-      const url = new URL(window.location.href);
-      url.hash = item.code;
-      copyText(url.href, 'تم نسخ رابط الإعلان');
+      copyText(getAdDirectLink(item), 'تم نسخ رابط الإعلان');
+    }
+
+    function getAdShareMenu() {
+      let menu = document.getElementById('ad-share-menu');
+      if (menu) return menu;
+      menu = document.createElement('div');
+      menu.id = 'ad-share-menu';
+      menu.className = 'hidden fixed z-[80] min-w-44 rounded-xl border border-white/15 bg-[#11151d] p-2 shadow-2xl';
+      menu.setAttribute('role', 'menu');
+      menu.addEventListener('click', event => event.stopPropagation());
+      document.addEventListener('click', () => menu.classList.add('hidden'));
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') menu.classList.add('hidden');
+      });
+      document.body.appendChild(menu);
+      return menu;
+    }
+
+    function shareAd(id, button, event) {
+      event?.stopPropagation();
+      const item = state.listings.find(listing => listing.id === id);
+      if (!item) return;
+      const url = getAdDirectLink(item);
+      const summary = [item.category, item.location, item.price, String(item.desc || '').trim().slice(0, 240)]
+        .filter(Boolean)
+        .join(' · ');
+      const text = `${item.title}${summary ? `\n${summary}` : ''}`;
+      if (typeof navigator.share === 'function') {
+        navigator.share({ title: item.title, text, url }).catch(error => {
+          if (error.name !== 'AbortError') showToast('تعذّرت مشاركة الإعلان', 'error');
+        });
+        return;
+      }
+
+      const encodedUrl = encodeURIComponent(url);
+      const encodedText = encodeURIComponent(text);
+      const options = [
+        ['واتساب', `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`],
+        ['تيليغرام', `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`],
+        ['فيسبوك', `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`],
+        ['إكس (X)', `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`]
+      ];
+      const menu = getAdShareMenu();
+      menu.replaceChildren();
+      options.forEach(([label, href]) => {
+        const link = document.createElement('a');
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = label;
+        link.className = 'block rounded-lg px-3 py-2 text-right text-xs font-semibold text-gray-200 hover:bg-white/10 hover:text-white';
+        link.setAttribute('role', 'menuitem');
+        menu.appendChild(link);
+      });
+      const copyButton = document.createElement('button');
+      copyButton.type = 'button';
+      copyButton.textContent = 'نسخ الرابط';
+      copyButton.className = 'block w-full rounded-lg px-3 py-2 text-right text-xs font-semibold text-[#f1d377] hover:bg-white/10';
+      copyButton.setAttribute('role', 'menuitem');
+      copyButton.addEventListener('click', () => {
+        menu.classList.add('hidden');
+        copyText(url, 'تم نسخ رابط الإعلان');
+      });
+      menu.appendChild(copyButton);
+      menu.classList.remove('hidden');
+      const rect = button.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      menu.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - menuRect.width - 12))}px`;
+      menu.style.top = `${Math.max(12, Math.min(rect.bottom + 8, window.innerHeight - menuRect.height - 12))}px`;
+    }
+
+    function autoFillListingFromPaste() {
+      const text = document.getElementById('ad-smart-paste').value.trim();
+      if (!text) {
+        showToast('الصق نص الإعلان أولاً', 'error');
+        return;
+      }
+      const lines = text.split(/\r?\n/);
+      const title = (lines.find(line => line.trim()) || '')
+        .replace(/^[\s\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D•*_#-]+/u, '')
+        .trim();
+      const explicitCode = text.match(/كود(?:\s*العرض)?\s*[:：]?\s*#?\s*([A-Za-z0-9][A-Za-z0-9_-]*)/u);
+      const hashtagCode = text.match(/#([A-Za-z][A-Za-z0-9_-]*\d[A-Za-z0-9_-]*)/);
+      const fieldValue = labels => {
+        const labelPattern = new RegExp(`^\\s*(?:${labels.join('|')})\\s*[:：]\\s*(.+)$`, 'u');
+        const match = lines.map(line => line.match(labelPattern)).find(value => value && value[1].trim());
+        return match ? match[1].trim() : '';
+      };
+      const lowerText = text.toLowerCase();
+      const serviceWords = ['خدمات', 'معاملات', 'ترخيص', 'رخصة', 'سجل تجاري', 'تأسيس شركة', 'استخراج'];
+      const marketingWords = ['تسويق', 'حملة', 'إعلان', 'إعلاني', 'تصميم', 'محتوى', 'سوشال ميديا', 'إدارة صفحات'];
+      const realEstateWords = ['عقار', 'شقة', 'أرض', 'منزل', 'فيلا', 'مكتب', 'محل', 'سكن', 'إيجار', 'بيع'];
+      let category = '';
+      if (serviceWords.some(word => lowerText.includes(word))) category = 'خدمات ومعاملات';
+      else if (realEstateWords.some(word => lowerText.includes(word))) category = 'عقاري';
+      else if (marketingWords.some(word => lowerText.includes(word))) category = 'تسويقي';
+
+      const status = /محجوز/u.test(text) ? 'محجوز' : /مباع|مكتمل|اكتمل|تم البيع/u.test(text) ? 'مباع' : 'متاح';
+      const code = explicitCode?.[1] || hashtagCode?.[1] || '';
+      if (code) document.getElementById('ad-code').value = code;
+      if (title) document.getElementById('ad-title').value = title;
+      if (category) document.getElementById('ad-category').value = category;
+      const location = fieldValue(['الموقع', 'المنطقة', 'العنوان']);
+      if (location) document.getElementById('ad-location').value = location;
+      const price = fieldValue(['السعر']);
+      if (price) document.getElementById('ad-price').value = price;
+      document.getElementById('ad-status').value = status;
+      document.getElementById('ad-desc').value = text.slice(0, 2000);
+      updateAdDescCounter();
+      checkDuplicateListingCode();
+      showToast('تمت تعبئة الحقول؛ راجعها وأضف الصور قبل الحفظ');
     }
 
     function fallbackCopy(text, successMsg) {
@@ -2414,9 +2538,13 @@
               <div class="text-xs font-bold text-white">${escapeHtml(item.price || 'عند التواصل')}</div>
               <div class="flex items-center gap-1.5">
                 ${isAdminUnlocked ? `<button type="button" onclick="editListing('${item.id}', true)" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-[#e5c158]/35 bg-[#e5c158]/10 text-[#f1d377] hover:bg-[#e5c158]/20">تعديل</button>` : ''}
-                <button type="button" onclick="shareAdLink('${item.id}')" aria-label="نسخ رابط الإعلان ${escapeHtml(item.code)}"
+                <button type="button" onclick="copyAdLink('${item.id}')" aria-label="نسخ رابط الإعلان ${escapeHtml(item.code)}"
                         class="w-8 h-8 rounded-full border border-white/15 text-gray-300 hover:bg-white/10 hover:text-white flex items-center justify-center transition shrink-0">
                   <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="shareAd('${item.id}', this, event)" aria-label="مشاركة الإعلان ${escapeHtml(item.code)}"
+                        class="w-8 h-8 rounded-full border border-[#e5c158]/30 text-[#f1d377] hover:bg-[#e5c158]/10 flex items-center justify-center transition shrink-0">
+                  <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
                 </button>
                 <a href="https://wa.me/${digits}?text=${waText}" target="_blank" rel="noopener noreferrer"
                    class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 flex items-center gap-1.5 transition shrink-0">
@@ -3365,6 +3493,8 @@
       const waText = encodeURIComponent(`مرحباً ${state.profile.brandAr}، حاب أستفسر عن العرض:
 الكود: ${item.code}
 العنوان: ${item.title}`);
+      document.getElementById('det-copy-link').dataset.adId = item.id;
+      document.getElementById('det-share-link').dataset.adId = item.id;
       document.getElementById('det-code').textContent = item.code;
       const stEl = document.getElementById('det-status');
       stEl.textContent = item.status;
