@@ -565,7 +565,7 @@
       </div>
 
       <!-- Listings Grid -->
-      <div id="listings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="listings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-start gap-4"></div>
     </section>
 
     <!-- ==================== VIEW: ABOUT US (من نحن) ==================== -->
@@ -958,10 +958,13 @@
                 </select>
               </div>
               <div class="flex items-end">
-                <button type="submit" class="btn-gold w-full py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5">
-                  <i data-lucide="save" class="w-4 h-4"></i>
-                  <span id="ad-submit-text">حفظ الإعلان</span>
-                </button>
+                <div class="grid grid-cols-2 gap-2 w-full">
+                  <button type="submit" name="published" value="true" class="btn-gold py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    نشر الإعلان
+                  </button>
+                  <button type="submit" name="published" value="false" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-white/15 bg-white/5 text-gray-200 hover:bg-white/10">حفظ كمسودة</button>
+                </div>
               </div>
             </div>
             <div class="space-y-3 rounded-xl border border-white/10 bg-black/20 p-4">
@@ -1045,7 +1048,7 @@
               <button type="button" onclick="confirmResetDefaults()" class="text-xs text-gray-400 hover:text-red-300">استعادة النماذج الافتراضية</button>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full text-right text-sm min-w-[640px]">
+              <table class="w-full text-right text-sm min-w-[760px]">
                 <thead class="bg-white/[0.03] text-gray-400 text-xs">
                   <tr>
                     <th class="py-3 px-4">الكود</th>
@@ -1053,6 +1056,7 @@
                     <th class="py-3 px-4">التصنيف</th>
                     <th class="py-3 px-4">المنطقة</th>
                     <th class="py-3 px-4">الحالة</th>
+                    <th class="py-3 px-4">النشر</th>
                     <th class="py-3 px-4 text-center">إجراءات</th>
                   </tr>
                 </thead>
@@ -1464,7 +1468,7 @@
       <h3 id="det-title" class="text-lg sm:text-xl font-extrabold text-white leading-snug"></h3>
       <div id="det-meta" class="text-xs text-gray-400"></div>
       <a id="det-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-semibold gold-text hover:underline break-all">فتح رابط الإعلان</a>
-      <div id="det-gallery" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+      <div id="det-gallery" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       <div id="det-video" class="hidden"></div>
       <div class="rounded-2xl bg-black/35 border border-white/10 p-4">
         <p id="det-desc" class="text-sm text-gray-200 leading-relaxed whitespace-pre-line"></p>
@@ -1846,9 +1850,12 @@
 
     function toPublicListing(listing) {
       const publicFields = ['id', 'code', 'title', 'category', 'location', 'link', 'price', 'status', 'desc', 'images', 'image', 'video', 'updatedAt'];
-      return Object.fromEntries(publicFields
-        .filter(field => Object.prototype.hasOwnProperty.call(listing, field))
-        .map(field => [field, listing[field]]));
+      return {
+        ...Object.fromEntries(publicFields
+          .filter(field => Object.prototype.hasOwnProperty.call(listing, field))
+          .map(field => [field, listing[field]])),
+        published: listing.published !== false
+      };
     }
 
     function applyCloudState(remote, updatedAt = '') {
@@ -2252,7 +2259,7 @@
         return;
       }
 
-      const item = state.listings.find(listing => String(listing.code || '').trim().toLowerCase() === hash.toLowerCase());
+      const item = state.listings.find(listing => listing.published !== false && String(listing.code || '').trim().toLowerCase() === hash.toLowerCase());
       if (!item) return;
       navigate('listings', false, false);
       openAdDetails(item.id, false);
@@ -2415,7 +2422,7 @@
     }
 
     function renderStats() {
-      const publicListings = state.listings.map(toPublicListing);
+      const publicListings = state.listings.map(toPublicListing).filter(item => item.published !== false);
       const total = publicListings.length;
       const available = publicListings.filter(x => x.status === 'متاح').length;
       const realEstate = publicListings.filter(x => x.category === 'عقاري').length;
@@ -2486,10 +2493,11 @@
       const statusF = document.getElementById('status-filter').value;
       const digits = cleanPhoneDigits(state.profile.phone);
 
-      const hasSamples = state.listings.some(l => (l.title || '').includes('تجريبي'));
+      const hasSamples = state.listings.some(l => l.published !== false && (l.title || '').includes('تجريبي'));
       document.getElementById('sample-notice').classList.toggle('hidden', !hasSamples);
 
       const filtered = state.listings.filter(item => {
+        if (item.published === false) return false;
         const matchCat = currentCategory === 'all' || item.category === currentCategory;
         const matchStatus = statusF === 'all' || item.status === statusF;
         const text = `${item.code} ${item.title} ${item.location} ${item.desc}`.toLowerCase();
@@ -2510,8 +2518,8 @@
           <article class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
             <div class="space-y-3">
               ${imgs.length ? `
-              <button type="button" onclick="openLightbox('${item.id}', 0)" class="relative block w-full aspect-[16/10] rounded-xl overflow-hidden border border-white/10 bg-black/40 group cursor-zoom-in">
-                <img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />
+              <button type="button" onclick="openLightbox('${item.id}', 0)" class="relative block w-full aspect-[4/5] max-h-[70vh] rounded-xl overflow-hidden border border-white/10 bg-[#0a0d10] group cursor-zoom-in">
+                <img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(item.title)}" class="w-full h-full object-contain bg-[#0a0d10]" loading="lazy" />
                 ${imgs.length > 1 ? `<span class="absolute bottom-2 left-2 px-2.5 py-1 rounded-full bg-black/75 border border-white/15 text-[11px] font-bold text-white flex items-center gap-1 ltr">
                   <i data-lucide="images" class="w-3 h-3 text-[#e5c158]"></i> ${imgs.length}
                 </span>` : ''}
@@ -2673,8 +2681,14 @@
           <td class="py-3 px-4">
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusBadge(item.status)}">${escapeHtml(item.status)}</span>
           </td>
+          <td class="py-3 px-4">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${item.published !== false ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-gray-500/30 bg-gray-500/10 text-gray-300'}">${item.published !== false ? 'منشور' : 'مسودة'}</span>
+          </td>
           <td class="py-3 px-4 text-center">
             <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="toggleListingPublication('${item.id}')" class="px-2 py-1 rounded-lg border border-white/10 text-[11px] font-semibold ${item.published !== false ? 'text-amber-200 hover:border-amber-400/40' : 'text-emerald-300 hover:border-emerald-400/40'}" title="${item.published !== false ? 'تحويل لمسودة' : 'نشر'}">
+                ${item.published !== false ? 'تحويل لمسودة' : 'نشر'}
+              </button>
               <button type="button" onclick="editListing('${item.id}')" class="p-1.5 rounded-lg border border-white/10 text-gray-300 hover:text-[#e5c158] hover:border-[#e5c158]/40" title="تعديل">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
               </button>
@@ -2687,6 +2701,37 @@
       `).join('');
 
       if (window.lucide) lucide.createIcons();
+    }
+
+    async function toggleListingPublication(id) {
+      if (!isAdminUnlocked) return;
+      const listing = state.listings.find(item => item.id === id);
+      if (!listing) {
+        showToast('تعذّر العثور على الإعلان المطلوب', 'error');
+        return;
+      }
+      if (!ensureCloudWrite()) return;
+
+      const previousState = state;
+      const hadSiteChanges = unpublishedChanges.has('site');
+      const published = listing.published === false;
+      setUnpublishedChanges(true, 'site');
+      state = {
+        ...state,
+        listings: state.listings.map(item => item.id === id ? { ...item, published } : item)
+      };
+      try {
+        await publishCloudState();
+        persistState();
+        setUnpublishedChanges(false, 'site');
+        renderAll();
+        showToast(published ? 'تم نشر الإعلان أونلاين' : 'تم تحويل الإعلان إلى مسودة أونلاين');
+      } catch (error) {
+        state = previousState;
+        setUnpublishedChanges(hadSiteChanges, 'site');
+        renderAll();
+        showToast(`تعذّر تغيير حالة النشر: ${cloudErrorMessage(error)}`, 'error');
+      }
     }
 
     async function saveListing(e) {
@@ -2702,6 +2747,7 @@
         return;
       }
       const editId = document.getElementById('ad-edit-id').value;
+      const published = e.submitter?.value !== 'false';
       const oldListing = editId ? state.listings.find(item => item.id === editId) : null;
       if (editId && !oldListing) {
         showToast('تعذّر العثور على الإعلان المطلوب تعديله', 'error');
@@ -2742,6 +2788,7 @@
           images,
           image: images[0] || '',
           video: video || null,
+          published,
           updatedAt: new Date().toISOString()
         };
         const listings = editId
@@ -2754,18 +2801,17 @@
         try {
           await saveAdminListingData(id, privateDetails);
         } catch (error) {
-          setPrivateDataStatus(`نُشر الإعلان للعامة، لكن تعذّر حفظ بيانات المشرف: ${cloudErrorMessage(error)}`, true);
+          setPrivateDataStatus(`حُفظ الإعلان، لكن تعذّر حفظ بيانات المشرف: ${cloudErrorMessage(error)}`, true);
           document.getElementById('ad-edit-id').value = id;
           document.getElementById('ad-form-title').textContent = 'تعديل الإعلان: ' + obj.code;
-          document.getElementById('ad-submit-text').textContent = 'حفظ التعديلات';
           document.getElementById('ad-cancel-edit').classList.remove('hidden');
           renderAll();
-          showToast('نُشر الإعلان، لكن لم تُحفظ البيانات الداخلية. أعد المحاولة بعد التحقق من إعداد الجدول.', 'error');
+          showToast('حُفظ الإعلان، لكن لم تُحفظ البيانات الداخلية. أعد المحاولة بعد التحقق من إعداد الجدول.', 'error');
           return;
         }
         resetListingForm();
         renderAll();
-        showToast('تم النشر أونلاين بنجاح');
+        showToast(published ? 'تم نشر الإعلان أونلاين بنجاح' : 'تم حفظ الإعلان كمسودة أونلاين');
         if (oldListing?.video && getVideoUrl(oldListing.video) !== getVideoUrl(video)) {
           try {
             await deleteStoredVideo(oldListing.video);
@@ -2776,7 +2822,7 @@
       } catch (error) {
         state = previousState;
         renderAll();
-        showToast(`تعذّر نشر الإعلان أونلاين: ${cloudErrorMessage(error)}`, 'error');
+        showToast(`تعذّر حفظ الإعلان أونلاين: ${cloudErrorMessage(error)}`, 'error');
       }
     }
 
@@ -2810,7 +2856,6 @@
       updateAdImagesPreview();
       updateAdDescCounter();
       document.getElementById('ad-form-title').textContent = 'تعديل الإعلان: ' + item.code;
-      document.getElementById('ad-submit-text').textContent = 'حفظ التعديلات';
       document.getElementById('ad-cancel-edit').classList.remove('hidden');
       checkDuplicateListingCode();
       document.getElementById('ad-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2820,7 +2865,6 @@
       document.getElementById('ad-form').reset();
       document.getElementById('ad-edit-id').value = '';
       document.getElementById('ad-form-title').textContent = 'إضافة عرض / إعلان جديد';
-      document.getElementById('ad-submit-text').textContent = 'حفظ الإعلان';
       document.getElementById('ad-cancel-edit').classList.add('hidden');
       document.getElementById('ad-code').setCustomValidity('');
       document.getElementById('ad-code-warning').classList.add('hidden');
@@ -3457,7 +3501,7 @@
 
     function openLightbox(id, startIdx = 0) {
       const item = state.listings.find(x => x.id === id);
-      if (!item) return;
+      if (!item || (item.published === false && !isAdminUnlocked)) return;
       lbImages = getItemImages(item);
       if (!lbImages.length) return;
       lbTitle = item.title;
@@ -3483,7 +3527,7 @@
 
     function openAdDetails(id, updateHash = true) {
       const item = state.listings.find(x => x.id === id);
-      if (!item) return;
+      if (!item || (item.published === false && !isAdminUnlocked)) return;
       if (updateHash) {
         const url = new URL(window.location.href);
         url.hash = item.code;
@@ -3511,8 +3555,8 @@
       const gal = document.getElementById('det-gallery');
       gal.classList.toggle('hidden', imgs.length === 0);
       gal.innerHTML = imgs.map((im, i) => `
-        <button type="button" onclick="openLightbox('${item.id}', ${i})" class="aspect-square rounded-xl overflow-hidden border border-white/10 bg-black/40 cursor-zoom-in">
-          <img src="${escapeHtml(im)}" alt="" class="w-full h-full object-cover hover:scale-105 transition" />
+        <button type="button" onclick="openLightbox('${item.id}', ${i})" class="w-full rounded-xl overflow-hidden border border-white/10 bg-[#0a0d10] cursor-zoom-in">
+          <img src="${escapeHtml(im)}" alt="" class="block w-full h-auto max-h-[60vh] object-contain mx-auto" />
         </button>
       `).join('');
       const videoWrap = document.getElementById('det-video');
