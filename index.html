@@ -333,26 +333,29 @@
 
       <!-- Dynamic Stats -->
       <div class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
-        <div class="surface-card rounded-2xl p-4 sm:p-5 text-center">
+        <button type="button" onclick="openCategoryFromHome('all')" class="surface-card rounded-2xl p-4 sm:p-5 text-center hover:border-[#e5c158]/45 hover:-translate-y-0.5 transition cursor-pointer group">
           <div id="stat-total" class="text-2xl sm:text-3xl font-extrabold gold-text">0</div>
-          <div class="text-xs sm:text-sm text-gray-400 mt-1">إجمالي العروض المسجلة</div>
-        </div>
-        <div class="surface-card rounded-2xl p-4 sm:p-5 text-center">
+          <div class="text-xs sm:text-sm text-gray-300 mt-1">إجمالي العروض المسجلة</div>
+        </button>
+        <button type="button" onclick="openCategoryFromHome('all', 'متاح')" class="surface-card rounded-2xl p-4 sm:p-5 text-center hover:border-emerald-500/45 hover:-translate-y-0.5 transition cursor-pointer group">
           <div id="stat-available" class="text-2xl sm:text-3xl font-extrabold emerald-text">0</div>
-          <div class="text-xs sm:text-sm text-gray-400 mt-1">متاح الآن</div>
-        </div>
-        <div class="surface-card rounded-2xl p-4 sm:p-5 text-center">
+          <div class="text-xs sm:text-sm text-gray-300 mt-1">متاح الآن</div>
+        </button>
+        <button type="button" onclick="openCategoryFromHome('عقاري')" class="surface-card rounded-2xl p-4 sm:p-5 text-center border border-[#e5c158]/25 bg-[#e5c158]/[0.04] hover:bg-[#e5c158]/[0.1] hover:border-[#e5c158]/55 hover:-translate-y-0.5 transition cursor-pointer group">
           <div id="stat-realestate" class="text-2xl sm:text-3xl font-extrabold text-white">0</div>
-          <div class="text-xs sm:text-sm text-gray-400 mt-1">مشاريع قيد التسويق</div>
-        </div>
-        <div class="surface-card rounded-2xl p-4 sm:p-5 text-center">
+          <div class="text-xs sm:text-sm font-bold text-[#f1d377] mt-1">عقاري</div>
+          <div class="text-[10px] text-gray-400 group-hover:text-white mt-1 inline-flex items-center gap-1 transition">عرض القسم ←</div>
+        </button>
+        <button type="button" onclick="openCategoryFromHome('تسويقي')" class="surface-card rounded-2xl p-4 sm:p-5 text-center border border-[#e5c158]/25 bg-[#e5c158]/[0.04] hover:bg-[#e5c158]/[0.1] hover:border-[#e5c158]/55 hover:-translate-y-0.5 transition cursor-pointer group">
           <div id="stat-marketing" class="text-2xl sm:text-3xl font-extrabold gold-text">0</div>
-          <div id="stat-marketing-label" class="text-xs sm:text-sm text-gray-400 mt-1">خدمات وباقات تسويق</div>
-        </div>
-        <div class="surface-card rounded-2xl p-4 sm:p-5 text-center">
+          <div id="stat-marketing-label" class="text-xs sm:text-sm font-bold text-[#f1d377] mt-1">تسويقي</div>
+          <div class="text-[10px] text-gray-400 group-hover:text-white mt-1 inline-flex items-center gap-1 transition">عرض القسم ←</div>
+        </button>
+        <button type="button" onclick="openCategoryFromHome('خدمات ومعاملات')" class="col-span-2 md:col-span-1 surface-card rounded-2xl p-4 sm:p-5 text-center border border-emerald-500/25 bg-emerald-500/[0.04] hover:bg-emerald-500/[0.1] hover:border-emerald-500/55 hover:-translate-y-0.5 transition cursor-pointer group">
           <div id="stat-services" class="text-2xl sm:text-3xl font-extrabold emerald-text">0</div>
-          <div class="text-xs sm:text-sm text-gray-400 mt-1">خدمات ومعاملات</div>
-        </div>
+          <div class="text-xs sm:text-sm font-bold text-emerald-300 mt-1">خدمات ومعاملات</div>
+          <div class="text-[10px] text-gray-400 group-hover:text-white mt-1 inline-flex items-center gap-1 transition">عرض القسم ←</div>
+        </button>
       </div>
 
       <!-- Services Section -->
@@ -544,8 +547,8 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" data-cat="all" onclick="setCategory('all')" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-bold bg-[#e5c158] text-[#0b0d12]">الكل</button>
-          <button type="button" data-cat="عقاري" onclick="setCategory('عقاري')" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 text-gray-300 hover:bg-white/5">مشاريع نسوّق لها</button>
-          <button type="button" data-cat="تسويقي" onclick="setCategory('تسويقي')" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 text-gray-300 hover:bg-white/5">خدمات تسويق</button>
+          <button type="button" data-cat="عقاري" onclick="setCategory('عقاري')" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 text-gray-300 hover:bg-white/5">عقاري</button>
+          <button type="button" data-cat="تسويقي" onclick="setCategory('تسويقي')" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 text-gray-300 hover:bg-white/5">تسويقي</button>
           <button type="button" data-cat="خدمات ومعاملات" onclick="setCategory('خدمات ومعاملات')" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 text-gray-300 hover:bg-white/5">خدمات ومعاملات</button>
           <select id="status-filter" onchange="renderListings()" class="input-dark !w-auto !py-1.5 !text-xs">
             <option value="all">كل الحالات</option>
@@ -947,7 +950,19 @@
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">السعر / التفاصيل المالية</label>
-                <input id="ad-price" type="text" placeholder="مثال: عند التواصل أو 150$" class="input-dark" />
+                <input id="ad-price" type="text" placeholder="مثال: لمعرفة السعر التواصل واتساب أو 150$" class="input-dark" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">المساحة (اختياري)</label>
+                <input id="ad-area" type="text" placeholder="مثال: 180 م² أو 5 دونم" class="input-dark" />
+              </div>
+              <div>
+                <label class="block text-xs text-gray-400 mb-1">الغرف / التوزيع (اختياري)</label>
+                <input id="ad-rooms" type="text" placeholder="مثال: 3 غرف وصالون" class="input-dark" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-2">
+                <label class="block text-xs text-gray-400 mb-1">تفاصيل مختصرة (اختياري — طابق أو نوع ملكية)</label>
+                <input id="ad-extra-details" type="text" placeholder="مثال: طابق ثالث · طابو أخضر" class="input-dark" />
               </div>
               <div>
                 <label class="block text-xs text-gray-400 mb-1">الحالة *</label>
@@ -1274,7 +1289,7 @@
 
   <!-- Footer -->
   <footer class="border-t border-white/10 mt-12 bg-[#07090d]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-24 sm:pb-10 space-y-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-24 md:pb-20 space-y-8">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         <!-- Brand Column -->
         <div class="space-y-3">
@@ -1346,8 +1361,8 @@
   <!-- Floating WhatsApp Button -->
   <a id="floating-wa-btn" href="https://wa.me/963981470580" target="_blank" rel="noopener noreferrer"
      aria-label="تواصل واتساب" title="تواصل عبر واتساب"
-     class="fixed bottom-5 left-5 z-40 w-13 h-13 p-3.5 rounded-full bg-[#22c55e] hover:bg-[#16a34a] text-white shadow-xl shadow-emerald-950/60 flex items-center justify-center transition hover:scale-105">
-    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.84 9.84 0 0 0 12.04 2zm0 18.17h-.01a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.24 8.24 0 0 1-1.26-4.4c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.2 8.2 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.22 8.25zm4.52-6.17c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.23-.17-.48-.29z"/></svg>
+     class="fixed bottom-4 left-4 md:bottom-6 md:left-6 z-40 w-11 h-11 md:w-14 md:h-14 rounded-full bg-[#22c55e] hover:bg-[#16a34a] text-white shadow-xl shadow-emerald-950/60 flex items-center justify-center transition hover:scale-105">
+    <svg class="w-5 h-5 md:w-7 md:h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.84 9.84 0 0 0 12.04 2zm0 18.17h-.01a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.24 8.24 0 0 1-1.26-4.4c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.2 8.2 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.22 8.25zm4.52-6.17c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.23-.17-.48-.29z"/></svg>
   </a>
 
   <!-- ==================== MODAL: INQUIRY ==================== -->
@@ -1467,6 +1482,7 @@
       </div>
       <h3 id="det-title" class="text-lg sm:text-xl font-extrabold text-white leading-snug"></h3>
       <div id="det-meta" class="text-xs text-gray-400"></div>
+      <div id="det-badges" class="hidden flex flex-wrap gap-1.5"></div>
       <a id="det-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-semibold gold-text hover:underline break-all">فتح رابط الإعلان</a>
       <div id="det-gallery" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       <div id="det-video" class="hidden"></div>
@@ -1849,7 +1865,7 @@
     }
 
     function toPublicListing(listing) {
-      const publicFields = ['id', 'code', 'title', 'category', 'location', 'link', 'price', 'status', 'desc', 'images', 'image', 'video', 'updatedAt'];
+      const publicFields = ['id', 'code', 'title', 'category', 'location', 'link', 'price', 'area', 'rooms', 'extraDetails', 'status', 'desc', 'images', 'image', 'video', 'updatedAt'];
       return {
         ...Object.fromEntries(publicFields
           .filter(field => Object.prototype.hasOwnProperty.call(listing, field))
@@ -2128,6 +2144,21 @@
       menu.style.top = `${Math.max(12, Math.min(rect.bottom + 8, window.innerHeight - menuRect.height - 12))}px`;
     }
 
+    function isContactOrPhoneLine(value) {
+      if (!value) return true;
+      const s = String(value).trim();
+      if (!s) return true;
+      if (/(?:للجادين|اتصال|تواصل|واتساب|واتس|wa\.me|api\.whatsapp|tel:|\+\s*963|00963|\b09\d{7,8}\b|\b963\s*9\d{7,8}\b)/iu.test(s)) {
+        return true;
+      }
+      const digitsOnly = s.replace(/[^\d]/g, '');
+      const hasPriceUnit = /(?:دولار|ليرة|ل\.س|USD|\$|€|يورو|ريال|مليون|ألف|الف|سنوي|شهري|للمتر|بازار|قابل|منهي|سكرا)/iu.test(s);
+      if (digitsOnly.length >= 9 && !hasPriceUnit && /(?:09|963|\+)/.test(s)) {
+        return true;
+      }
+      return false;
+    }
+
     function autoFillListingFromPaste() {
       const text = document.getElementById('ad-smart-paste').value.trim();
       if (!text) {
@@ -2135,24 +2166,32 @@
         return;
       }
       const lines = text.split(/\r?\n/);
-      const normalizedLines = lines.map(line => line.replace(/^[\s\p{P}\p{S}\p{M}\p{Cf}]+/u, ''));
+      const normalizedLines = lines.map(line => line.replace(/^[\s\p{P}\p{S}\p{M}\p{Cf}]+/u, '').trim());
       const title = (lines.find(line => line.trim()) || '')
         .replace(/^[\s\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D•*_#-]+/u, '')
         .trim();
       const explicitCode = normalizedLines.join('\n').match(/كود(?:\s*العرض)?\s*[:：]?\s*#?\s*([A-Za-z0-9][A-Za-z0-9_-]*)/u);
       const hashtagCode = text.match(/#([A-Za-z][A-Za-z0-9_-]*\d[A-Za-z0-9_-]*)/);
-      const fieldValue = labels => {
-        const labelPattern = new RegExp(`^\\s*(?:${labels.join('|')})\\s*[:：]\\s*(.+)$`, 'u');
-        const match = normalizedLines.map(line => line.match(labelPattern)).find(value => value && value[1].trim());
-        return match ? match[1].trim() : '';
+      const fieldValue = (labels, validator = null) => {
+        const labelPattern = new RegExp(`^\\s*(?:${labels.join('|')})\\s*[:：]\\s*(.+)$`, 'iu');
+        for (const line of normalizedLines) {
+          const match = line.match(labelPattern);
+          if (match && match[1] && match[1].trim()) {
+            const val = match[1].trim();
+            if (!validator || validator(val, line)) return val;
+          }
+        }
+        return '';
       };
+
       const lowerText = text.toLowerCase();
+      // أولوية لتصنيف «عقاري» لمنع تصنيف الإعلانات العقارية التي تحوي كلمات مثل ترخيص/معاملات بالخطأ
+      const realEstateWords = ['محضر', 'أرض', 'ارض', 'شقة', 'شقه', 'مكتب', 'معمل', 'عقار', '#عقارات', 'عقارات', 'فيلا', 'فيللا', 'دونم', 'م²', 'م2', 'متر مربع', 'منزل', 'محل', 'سكن', 'إيجار', 'ايجار', 'بيع', 'طابو', 'شقق'];
       const serviceWords = ['خدمات', 'معاملات', 'ترخيص', 'رخصة', 'سجل تجاري', 'تأسيس شركة', 'استخراج'];
-      const marketingWords = ['تسويق', 'حملة', 'إعلان', 'إعلاني', 'تصميم', 'محتوى', 'سوشال ميديا', 'إدارة صفحات'];
-      const realEstateWords = ['عقار', 'شقة', 'أرض', 'منزل', 'فيلا', 'مكتب', 'محل', 'سكن', 'إيجار', 'بيع'];
+      const marketingWords = ['تسويق', 'حملة', 'إعلان', 'إعلاني', 'تصميم', 'محتوى', 'سوشال ميديا', 'إدارة صفحات', 'هوية بصرية', 'غوغل'];
       let category = '';
-      if (serviceWords.some(word => lowerText.includes(word))) category = 'خدمات ومعاملات';
-      else if (realEstateWords.some(word => lowerText.includes(word))) category = 'عقاري';
+      if (realEstateWords.some(word => lowerText.includes(word))) category = 'عقاري';
+      else if (serviceWords.some(word => lowerText.includes(word))) category = 'خدمات ومعاملات';
       else if (marketingWords.some(word => lowerText.includes(word))) category = 'تسويقي';
 
       const status = /محجوز/u.test(text) ? 'محجوز' : /مباع|مكتمل|اكتمل|تم البيع/u.test(text) ? 'مباع' : 'متاح';
@@ -2160,10 +2199,46 @@
       if (code) document.getElementById('ad-code').value = code;
       if (title) document.getElementById('ad-title').value = title;
       if (category) document.getElementById('ad-category').value = category;
-      const location = fieldValue(['الموقع المطلوب', 'الموقع', 'المنطقة المطلوبة', 'المنطقة', 'العنوان']);
+
+      // الموقع / المنطقة — تجاهل الروابط والموقع الإلكتروني
+      const location = fieldValue(
+        ['الموقع المطلوب', 'المنطقة المطلوبة', 'الموقع', 'المنطقة', 'العنوان'],
+        (val, line) => !/الموقع\s*الإلكتروني/iu.test(line) && !/^https?:\/\//i.test(val)
+      );
       if (location) document.getElementById('ad-location').value = location;
-      const price = fieldValue(['الميزانية المطلوبة', 'الميزانية', 'الإيجار', 'الأجرة', 'السعر']);
-      if (price) document.getElementById('ad-price').value = price;
+
+      // السعر — تجاهل سطور وأرقام التواصل، والقيمة الافتراضية «لمعرفة السعر التواصل واتساب»
+      const price = fieldValue(
+        ['الميزانية المطلوبة', 'الميزانية', 'الإيجار', 'الايجار', 'الأجرة', 'الاجرة', 'السعر', 'الثمن'],
+        (val, line) => !isContactOrPhoneLine(line) && !isContactOrPhoneLine(val)
+      );
+      document.getElementById('ad-price').value = price || 'لمعرفة السعر التواصل واتساب';
+
+      // الشارات الذكية الاختيارية (لا تُملأ للإعلانات التسويقية أو عند عدم ذكرها)
+      let area = '';
+      let rooms = '';
+      let extraDetails = '';
+      if (category !== 'تسويقي') {
+        area = fieldValue(['المساحة الإجمالية', 'مساحة البناء', 'مساحة الأرض', 'المساحة', 'مساحة']);
+        if (!area) {
+          const areaMatch = text.match(/(\d+(?:[.,]\d+)?\s*(?:دونم|م²|م2|متر\s*مربع))/iu);
+          if (areaMatch) area = areaMatch[1].trim();
+        }
+        rooms = fieldValue(['التوزيع الداخلي', 'التوزيع', 'التقسيم', 'عدد الغرف', 'الغرف']);
+        if (!rooms) {
+          const roomsMatch = text.match(/(غرفتين\s*و\s*صالون|غرفة\s*و\s*صالون|غرفتين\s*نوم|\d+\s*غرف\s*(?:و\s*صالون|و\s*منافع|نوم)?|دوبلكس|بنتهاوس|استوديو)/iu);
+          if (roomsMatch) rooms = roomsMatch[1].trim();
+        }
+        const floorVal = fieldValue(['الطابق', 'الدور']);
+        const ownerVal = fieldValue(['نوع الملكية', 'الملكية', 'الطابو']);
+        const floorFallback = !floorVal ? (text.match(/(طابق\s+(?:أرضي|ارضي|أول|اول|ثاني|ثالث|رابع|خامس|سادس|سابع|ثامن|تاسع|عاشر|\d+))/iu)?.[1] || '') : floorVal;
+        const ownerFallback = !ownerVal ? (text.match(/(طابو\s+(?:أخضر|اخضر|زراعي|تجاري|صناعي|أسهم|اسهم)(?:\s+\d+\s*سهم)?)/iu)?.[1] || '') : ownerVal;
+        extraDetails = [floorFallback, ownerFallback].map(v => v.trim()).filter(Boolean).join(' · ');
+      }
+      document.getElementById('ad-area').value = area;
+      document.getElementById('ad-rooms').value = rooms;
+      document.getElementById('ad-extra-details').value = extraDetails;
+
       document.getElementById('ad-status').value = status;
       document.getElementById('ad-desc').value = text.slice(0, 2000);
       updateAdDescCounter();
@@ -2434,7 +2509,16 @@
       document.getElementById('stat-realestate').textContent = realEstate;
       document.getElementById('stat-marketing').textContent = marketing;
       document.getElementById('stat-services').textContent = services;
-      document.getElementById('stat-marketing-label').textContent = marketing === 1 ? 'خدمة تسويق' : 'خدمات وباقات تسويق';
+      const mLabel = document.getElementById('stat-marketing-label');
+      if (mLabel) mLabel.textContent = 'تسويقي';
+    }
+
+    function openCategoryFromHome(cat, status = 'all') {
+      const statusEl = document.getElementById('status-filter');
+      if (statusEl) statusEl.value = status;
+      navigate('listings');
+      setCategory(cat);
+      setTimeout(() => scrollToOffers(), 60);
     }
 
     function setCategory(cat) {
@@ -2487,6 +2571,25 @@
       copyText(summary, 'تم نسخ الصيغة المختصرة للمشاركة');
     }
 
+    function renderSmartBadges(item) {
+      if (!item || item.category === 'تسويقي') return '';
+      const area = String(item.area || '').trim();
+      const rooms = String(item.rooms || '').trim();
+      const extra = String(item.extraDetails || '').trim();
+      if (!area && !rooms && !extra) return '';
+      const pills = [];
+      if (area) {
+        pills.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#e5c158]/30 bg-[#e5c158]/10 text-[#f1d377]"><i data-lucide="maximize-2" class="w-3 h-3 shrink-0"></i>${escapeHtml(area)}</span>`);
+      }
+      if (rooms) {
+        pills.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-emerald-500/30 bg-emerald-500/10 text-emerald-300"><i data-lucide="layout-grid" class="w-3 h-3 shrink-0"></i>${escapeHtml(rooms)}</span>`);
+      }
+      if (extra) {
+        pills.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-white/15 bg-white/5 text-gray-200">${escapeHtml(extra)}</span>`);
+      }
+      return `<div class="flex flex-wrap gap-1.5">${pills.join('')}</div>`;
+    }
+
     function renderListings() {
       const grid = document.getElementById('listings-grid');
       const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
@@ -2500,7 +2603,7 @@
         if (item.published === false) return false;
         const matchCat = currentCategory === 'all' || item.category === currentCategory;
         const matchStatus = statusF === 'all' || item.status === statusF;
-        const text = `${item.code} ${item.title} ${item.location} ${item.desc}`.toLowerCase();
+        const text = `${item.code} ${item.title} ${item.location} ${item.area || ''} ${item.rooms || ''} ${item.extraDetails || ''} ${item.desc}`.toLowerCase();
         const matchQuery = !query || text.includes(query);
         return matchCat && matchStatus && matchQuery;
       });
@@ -2536,6 +2639,7 @@
                 <div class="text-[11px] font-semibold text-gray-400 mb-1">${escapeHtml(item.category)}${item.location ? ' · ' + escapeHtml(item.location) : ''}</div>
                 <h3 class="text-base font-bold text-white leading-snug">${escapeHtml(item.title)}</h3>
               </div>
+              ${renderSmartBadges(item)}
               <p class="text-xs sm:text-sm text-gray-400 leading-relaxed whitespace-pre-line line-clamp-4">${escapeHtml(item.desc || 'تفاصيل إضافية عند التواصل.')}</p>
               ${(imgs.length > 1 || (item.desc || '').length > 110 || getVideoUrl(item.video) || item.link) ? `
               <button type="button" onclick="openAdDetails('${item.id}')" class="text-xs font-bold gold-text hover:underline inline-flex items-center gap-1">
@@ -2544,7 +2648,7 @@
               </button>` : ''}
             </div>
             <div class="pt-3 border-t border-white/[0.07] flex items-center justify-between gap-2">
-              <div class="text-xs font-bold text-white">${escapeHtml(item.price || 'عند التواصل')}</div>
+              <div class="text-xs font-bold text-white">${escapeHtml(item.price || 'لمعرفة السعر التواصل واتساب')}</div>
               <div class="flex items-center gap-1.5">
                 ${isAdminUnlocked ? `<button type="button" onclick="editListing('${item.id}', true)" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-[#e5c158]/35 bg-[#e5c158]/10 text-[#f1d377] hover:bg-[#e5c158]/20">تعديل</button>` : ''}
                 <button type="button" onclick="copyAdLink('${item.id}')" aria-label="نسخ رابط الإعلان ${escapeHtml(item.code)}"
@@ -2782,7 +2886,10 @@
           category: document.getElementById('ad-category').value,
           location: document.getElementById('ad-location').value.trim(),
           link: linkValue,
-          price: document.getElementById('ad-price').value.trim() || 'عند التواصل',
+          price: document.getElementById('ad-price').value.trim() || 'لمعرفة السعر التواصل واتساب',
+          area: document.getElementById('ad-area').value.trim(),
+          rooms: document.getElementById('ad-rooms').value.trim(),
+          extraDetails: document.getElementById('ad-extra-details').value.trim(),
           status: document.getElementById('ad-status').value,
           desc: document.getElementById('ad-desc').value,
           images,
@@ -2838,6 +2945,9 @@
       document.getElementById('ad-location').value = item.location || '';
       document.getElementById('ad-link').value = item.link || '';
       document.getElementById('ad-price').value = item.price || '';
+      document.getElementById('ad-area').value = item.area || '';
+      document.getElementById('ad-rooms').value = item.rooms || '';
+      document.getElementById('ad-extra-details').value = item.extraDetails || '';
       document.getElementById('ad-status').value = item.status;
       document.getElementById('ad-desc').value = item.desc || '';
       const privateDetails = privateListingData[item.id] || {};
@@ -2868,6 +2978,9 @@
       document.getElementById('ad-cancel-edit').classList.add('hidden');
       document.getElementById('ad-code').setCustomValidity('');
       document.getElementById('ad-code-warning').classList.add('hidden');
+      document.getElementById('ad-area').value = '';
+      document.getElementById('ad-rooms').value = '';
+      document.getElementById('ad-extra-details').value = '';
       document.getElementById('ad-internal-source').value = '';
       document.getElementById('ad-internal-notes').value = '';
       document.getElementById('ad-internal-phone').value = '';
@@ -3546,11 +3659,17 @@
       stEl.className = `px-2.5 py-1 rounded-full text-[11px] font-bold border ${statusBadge(item.status)}`;
       document.getElementById('det-title').textContent = item.title;
       document.getElementById('det-meta').textContent = `${item.category}${item.location ? ' · ' + item.location : ''}`;
+      const detBadges = document.getElementById('det-badges');
+      const badgesMarkup = renderSmartBadges(item);
+      if (detBadges) {
+        detBadges.innerHTML = badgesMarkup;
+        detBadges.classList.toggle('hidden', !badgesMarkup);
+      }
       const linkEl = document.getElementById('det-link');
       linkEl.classList.toggle('hidden', !item.link || !isHttpUrl(item.link));
       linkEl.href = item.link && isHttpUrl(item.link) ? item.link : '#';
       document.getElementById('det-desc').textContent = item.desc || 'تفاصيل إضافية عند التواصل.';
-      document.getElementById('det-price').textContent = item.price || 'عند التواصل';
+      document.getElementById('det-price').textContent = item.price || 'لمعرفة السعر التواصل واتساب';
       document.getElementById('det-wa').href = `https://wa.me/${digits}?text=${waText}`;
       const gal = document.getElementById('det-gallery');
       gal.classList.toggle('hidden', imgs.length === 0);
