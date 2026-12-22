@@ -2160,9 +2160,9 @@
       if (code) document.getElementById('ad-code').value = code;
       if (title) document.getElementById('ad-title').value = title;
       if (category) document.getElementById('ad-category').value = category;
-      const location = fieldValue(['الموقع', 'المنطقة', 'العنوان']);
+      const location = fieldValue(['الموقع المطلوب', 'الموقع', 'المنطقة المطلوبة', 'المنطقة', 'العنوان']);
       if (location) document.getElementById('ad-location').value = location;
-      const price = fieldValue(['السعر']);
+      const price = fieldValue(['الميزانية المطلوبة', 'الميزانية', 'الإيجار', 'الأجرة', 'السعر']);
       if (price) document.getElementById('ad-price').value = price;
       document.getElementById('ad-status').value = status;
       document.getElementById('ad-desc').value = text.slice(0, 2000);
