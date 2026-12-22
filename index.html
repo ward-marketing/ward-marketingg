@@ -2128,14 +2128,15 @@
         return;
       }
       const lines = text.split(/\r?\n/);
+      const normalizedLines = lines.map(line => line.replace(/^[\s\p{P}\p{S}\p{M}\p{Cf}]+/u, ''));
       const title = (lines.find(line => line.trim()) || '')
         .replace(/^[\s\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D•*_#-]+/u, '')
         .trim();
-      const explicitCode = text.match(/كود(?:\s*العرض)?\s*[:：]?\s*#?\s*([A-Za-z0-9][A-Za-z0-9_-]*)/u);
+      const explicitCode = normalizedLines.join('\n').match(/كود(?:\s*العرض)?\s*[:：]?\s*#?\s*([A-Za-z0-9][A-Za-z0-9_-]*)/u);
       const hashtagCode = text.match(/#([A-Za-z][A-Za-z0-9_-]*\d[A-Za-z0-9_-]*)/);
       const fieldValue = labels => {
         const labelPattern = new RegExp(`^\\s*(?:${labels.join('|')})\\s*[:：]\\s*(.+)$`, 'u');
-        const match = lines.map(line => line.match(labelPattern)).find(value => value && value[1].trim());
+        const match = normalizedLines.map(line => line.match(labelPattern)).find(value => value && value[1].trim());
         return match ? match[1].trim() : '';
       };
       const lowerText = text.toLowerCase();
